@@ -11585,13 +11585,10 @@ function buildOffice() {
 
 // ==================== INTERACTIONS ====================
 function checkChapter1Goals() {
-    if (gameState.watchedTV && gameState.hasKey) {
+    if (gameState.hasKey) {
         setObjective('Открой дверь и выйди на работу');
     } else if (gameState.lightOn) {
-        var missing = [];
-        if (!gameState.watchedTV) missing.push('посмотри ТВ');
-        if (!gameState.hasKey) missing.push('возьми ключи');
-        if (missing.length) setObjective(missing.join(', '));
+        setObjective('Возьми ключи с тумбочки');
     }
 }
 
@@ -11887,7 +11884,7 @@ function handleInteraction(obj) {
         if (roomLight) roomLight.intensity = gameState.lightOn ? 1.0 : 0.0;
         showThought(gameState.lightOn ? 'Щелк. Тусклая лампа немного разогнала тьму.' : 'Щелк. Снова темнота.');
         if (ch === 1 && gameState.lightOn) {
-            setObjective('Осмотри квартиру и посмотри ТВ');
+            checkChapter1Goals();
         }
     }
     else if (d.type === 'window' || d.type === 'curtains') {
@@ -12195,7 +12192,7 @@ function handleInteraction(obj) {
                 showThought('Выхожу на работу...');
                 return;
             }
-            if (gameState.hasKey && gameState.watchedTV) {
+            if (gameState.hasKey) {
                 gameState.doorOpen = true;
                 playDoorLockSound();
                 playDoorOpenSound();
@@ -12211,10 +12208,8 @@ function handleInteraction(obj) {
                 setTimeout(function() {
                     loadChapter(2);
                 }, 1400);
-            } else if (!gameState.hasKey) {
-                showThought('Дверь заперта. Нужно взять ключи с тумбочки.');
             } else {
-                showThought('Хм, может включить ТВ перед уходом?');
+                showThought('Дверь заперта. Нужно взять ключи с тумбочки.');
             }
         } else if (ch === 5) {
             showThought('Я только что вернулся домой, на улице мороз. Дверь закрыта, никуда больше не пойду.');
