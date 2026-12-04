@@ -889,6 +889,35 @@
         <div id="shop-balance-line">💳 Карта: <span id="shop-balance-val">5 000</span> ₽</div>
     </div>
 
+    <!-- Mikhail Dialogue Overlay (Chapter 3 Office) -->
+    <div id="mikhail-dialog-ui" style="display: none;">
+        <div id="mikhail-dialog-box">
+            <div id="mikhail-dialog-header">
+                <div id="mikhail-dialog-title">
+                    <span class="mk-avatar">👨‍💻</span>
+                    <div>
+                        <div class="mk-name">Михаил</div>
+                        <div class="mk-role" id="mikhail-dialog-status">Коллега • Ночная смена</div>
+                    </div>
+                </div>
+                <button id="mikhail-close-btn" onclick="closeMikhailDialog()">Закрыть [ESC]</button>
+            </div>
+            <div id="mikhail-dialog-messages"></div>
+            <div id="mikhail-quick-choices">
+                <button class="mk-choice-btn" onclick="sendMikhailMessage('Что нужно сделать по работе?')">📋 Что по работе?</button>
+                <button class="mk-choice-btn" onclick="sendMikhailMessage('Ты тоже слышал сирены за окном?')">🚨 Что за сирены?</button>
+                <button class="mk-choice-btn" onclick="sendMikhailMessage('Где босс и остальные сотрудники?')">👔 Где Босс?</button>
+                <button class="mk-choice-btn" onclick="sendMikhailMessage('Что у тебя на экране компьютера?')">🖥️ Что в терминале?</button>
+                <button class="mk-choice-btn" onclick="sendMikhailMessage('Как добираться домой в такую метель?')">❄️ Про дорогу домой</button>
+                <button class="mk-choice-btn mk-choice-exit" onclick="closeMikhailDialog()">👋 Пойду работать</button>
+            </div>
+            <div id="mikhail-input-bar">
+                <input type="text" id="mikhail-input" placeholder="Спросить или ответить Михаилу..." autocomplete="off" onkeydown="if(event.key==='Enter') sendMikhailMessage()">
+                <button id="mikhail-send-btn" onclick="sendMikhailMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
     <script src="assets.js"></script>
     <script src="wallpaper-asset.js"></script>
     <script src="surface-textures.js"></script>

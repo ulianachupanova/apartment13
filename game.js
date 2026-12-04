@@ -1073,11 +1073,12 @@ PointerLock.prototype.unlock = function() {
 };
 
 // ==================== HELPERS ====================
-function showThought(text) {
+function showThought(text, duration) {
     thoughtBox.textContent = text;
     thoughtBox.style.opacity = 1;
     clearTimeout(thoughtTimeout);
-    thoughtTimeout = setTimeout(function() { thoughtBox.style.opacity = 0; }, 5000);
+    var ms = duration || Math.max(5800, Math.min(12500, 3800 + (text ? text.length * 55 : 0)));
+    thoughtTimeout = setTimeout(function() { thoughtBox.style.opacity = 0; }, ms);
 }
 
 function setObjective(text) {
@@ -1453,6 +1454,7 @@ function clearScene() {
     gameState.isCooking = false;
     gameState.cookedFoodEaten = false;
     gameState.deliveryPackageGroup = null;
+    if (typeof resetMikhailDialog === 'function') resetMikhailDialog();
     gameState.deliveryPackageMesh = null;
     gameState.deliveryFoodEaten = false;
     gameState.foodEaten8 = false;
@@ -5493,6 +5495,244 @@ function onCompDragEnd() {
             }
         }, typingDelay));
     };
+
+// ==================== CHAPTER 3 MIKHAIL DIALOGUE SYSTEM ====================
+var mikhailDialogState = {
+    messages: [],
+    history: [],
+    typing: false,
+    timer: null
+};
+
+function resetMikhailDialog() {
+    if (mikhailDialogState.timer) {
+        clearTimeout(mikhailDialogState.timer);
+        mikhailDialogState.timer = null;
+    }
+    mikhailDialogState.messages = [];
+    mikhailDialogState.history = [];
+    mikhailDialogState.typing = false;
+    var ui = document.getElementById('mikhail-dialog-ui');
+    if (ui) ui.style.display = 'none';
+}
+
+function getMikhailGreeting() {
+    if (!gameState.officeReportSubmitted) {
+        return 'Ты тоже это слышишь за окном?.. Весь вечер сирены выли, а теперь тишина гробовая. Шеф свалил еще в пять, сказал закрыть всё. Доделывай свой отчёт и давай валить отсюда.';
+    } else if (!gameState.officeReconciliationDone) {
+        return 'Отчет сдал? Отлично, теперь открой 1С на рабочем столе и перепиши туда большие контрольные числа из ведомости в Excel, а то бухгалтерия нас сожрёт.';
+    } else if (!gameState.officeAttendanceSigned) {
+        return 'Числа сошлись? Красава! Теперь обязательно отметь в табеле 1С, что ты был сегодня и готов выйти на смену завтра, иначе смену не зачтут.';
+    }
+    return 'Всё сделал и табель подписал? Ну ты зверь! Выходи первым, я пока сервер выключу и свет потушу. До завтра... если оно настанет.';
+}
+
+function getMikhailSmartReply(userText) {
+    var t = (userText || '').toLowerCase().replace(/[^a-zа-яё0-9\s\?]/g, ' ');
+
+    function hasAny(arr) {
+        for (var i = 0; i < arr.length; i++) {
+            if (t.indexOf(arr[i]) !== -1) return true;
+        }
+        return false;
+    }
+
+    function pickUnused(options) {
+        var available = [];
+        for (var i = 0; i < options.length; i++) {
+            if (mikhailDialogState.history.indexOf(options[i]) === -1) {
+                available.push(options[i]);
+            }
+        }
+        if (available.length === 0) available = options;
+        var chosen = available[Math.floor(Math.random() * available.length)];
+        mikhailDialogState.history.push(chosen);
+        if (mikhailDialogState.history.length > 20) mikhailDialogState.history.shift();
+        return chosen;
+    }
+
+    if (hasAny(['работ', 'отчет', 'отчёт', 'делать', 'задан', 'сверк', 'числ', 'excel', 'эксел', 'табел', '1с', '1c'])) {
+        if (!gameState.officeReportSubmitted) {
+            return pickUnused([
+                'Сначала открой желтую папку на столе и перепечатай квартальный отчет в компьютере. Как отправишь — расскажу, что дальше по ведомости.',
+                'Без сданного отчета нас с этажа не отпустят. Открой ноутбук/ПК на своем столе и забей цифры из бумажной папки.'
+            ]);
+        } else if (!gameState.officeReconciliationDone) {
+            return pickUnused([
+                'Раз отчет сдал, открывай 1С и сверь большие контрольные числа с таблицей Excel. Они каждый день разные, переписывай внимательно без ошибок.',
+                'Бухгалтерия требует ручную сверку: возьми суммы из Excel-ведомости и перенеси их в базу 1С. Там пара минут работы.'
+            ]);
+        } else if (!gameState.officeAttendanceSigned) {
+            return pickUnused([
+                'Остался последний шаг: в 1С нажми кнопку отметки в табеле, что ты отработал смену и готов выйти завтра. Иначе премию срежут.',
+                'Табель не забудь подписать в 1С! Без галочки о готовности на завтра система тебя просто не закроет.'
+            ]);
+        }
+        return pickUnused([
+            'Да по работе уже всё, мы молодцы! Можешь спокойно собираться к выходу, я сервер догашу и за тобой пойду.',
+            'Все отчеты и табель закрыты. Иди к двери, на сегодня смена окончена.'
+        ]);
+    }
+
+    if (hasAny(['сирен', 'шум', 'звук', 'вой', 'окн', 'улиц', 'тревог', 'мчс'])) {
+        return pickUnused([
+            'Час назад со стороны промзоны завыли сирены гражданской обороны, а потом резко оборвались. Может учения, а может авария на подстанции.',
+            'За окном какая-то чертовщина творится. Ни одной машины на трассе, только ветер воет и фонари через один моргают.'
+        ]);
+    }
+
+    if (hasAny(['босс', 'шеф', 'директор', 'начальник', 'остальн', 'люд', 'сотрудник', 'кто'])) {
+        return pickUnused([
+            'Шеф в пять вечера сгреб бумаги в портфель, бросил мне ключи от серверной и убежал, даже не попрощавшись. Сказал никого не впускать.',
+            'Всех дневных отпустили еще до темноты из-за штормового предупреждения. Остались только мы с тобой в ночную смену.'
+        ]);
+    }
+
+    if (hasAny(['экран', 'терминал', 'комп', 'сервер', 'связ', 'интернет', 'сеть', 'ошибк'])) {
+        return pickUnused([
+            'У меня на втором мониторе зеленый терминал уже полчаса пишет "Потеря связи с главным узлом". Но локальная 1С пока держится.',
+            'Странно это всё: внешний шлюз отвалился, почта ходит с перебоями, а в логах какие-то левые подключения из нашего же здания.'
+        ]);
+    }
+
+    if (hasAny(['метел', 'мороз', 'холод', 'снег', 'дорог', 'домой', 'добраться', 'погод', 'пешком', 'автобус'])) {
+        return pickUnused([
+            'На улице минус двадцать пять и видимость метров десять. Застегни куртку до самого горла и иди вдоль фонарей, не срезай через дворы.',
+            'Автобусы в такую пургу вряд ли ходят. Лучше сразу быстрым шагом до дома и горячий чай заварить.'
+        ]);
+    }
+
+    if (hasAny(['серег', 'сергей', 'друг'])) {
+        return pickUnused([
+            'Серега? Он вроде на дневной смене был, уехал домой часа в четыре. Завтра утром спишемся с ним, узнаем как добрался.',
+            'Да Серега первый свалил, как только метель началась. И правильно сделал, не то что мы тут сидим.'
+        ]);
+    }
+
+    if (hasAny(['привет', 'здаров', 'как дел', 'как ты', 'ты как', 'че как', 'что делаешь'])) {
+        return pickUnused([
+            'Да держусь на третьей кружке кофе. Спина затекла за этим монитором, но ничего — еще чуть-чуть и домой.',
+            'Нормально, только жутковато одному в таком огромном пустом офисе. Хорошо, что ты здесь на смене.'
+        ]);
+    }
+
+    if (hasAny(['страшн', 'жутк', 'боюсь', 'силуэт', 'тень', 'темно', 'кто-то', 'кто то', 'сталкер'])) {
+        return pickUnused([
+            'Брось, это просто от усталости кажется. Хотя... мне самому показалось, что в коридоре у лифта кто-то прошел, но там никого не было.',
+            'Да просто лампы дневного света гудят и тени от жалюзи длинные. Доделывай дела и пойдем по домам.'
+        ]);
+    }
+
+    if (hasAny(['кофе', 'чай', 'кулер', 'пицц', 'есть', 'еда', 'голод'])) {
+        return pickUnused([
+            'В кулере вода ледяная, а кофе у меня в термосе уже закончился. Дома нормально поедим.',
+            'Я бы сейчас сам от горячего ужина не отказался. Потерпи немного, скоро выходим.'
+        ]);
+    }
+
+    if (hasAny(['спасибо', 'спс', 'понял', 'ясно', 'ок', 'хорошо', 'ладно', 'пока', 'до завтра'])) {
+        return pickUnused([
+            'Давай, не затягивай. Если что — я здесь за столом, спрашивай.',
+            'Ага, давай. Чем быстрее закончим с бумагами, тем раньше окажемся в тепле.'
+        ]);
+    }
+
+    return pickUnused([
+        'Слушай, сам не пойму, что сегодня за смена такая странная. Главное всё по инструкции закрыть и до дома дойти.',
+        'Вон погляди на доску объявлений у выхода — там записка висит, что офис нужно покинуть до 22:00 из-за ЧС.',
+        'Надеюсь, к утру этот буран утихнет. Сидеть без связи в пустом бизнес-центре — удовольствие ниже среднего.',
+        'Ты главное в 1С не перепутай контрольные числа, а то завтра опять придется всё пересчитывать.'
+    ]);
+}
+
+function renderMikhailMessages() {
+    var list = document.getElementById('mikhail-dialog-messages');
+    if (!list) return;
+    list.innerHTML = '';
+    for (var i = 0; i < mikhailDialogState.messages.length; i++) {
+        var m = mikhailDialogState.messages[i];
+        var box = document.createElement('div');
+        box.className = 'mk-msg ' + m.type;
+        var sender = document.createElement('div');
+        sender.className = 'mk-msg-sender';
+        sender.textContent = (m.type === 'mikhail') ? 'Михаил' : 'Вы';
+        var txt = document.createElement('div');
+        txt.textContent = m.text;
+        box.appendChild(sender);
+        box.appendChild(txt);
+        list.appendChild(box);
+    }
+    list.scrollTop = list.scrollHeight;
+}
+
+window.openMikhailDialog = function() {
+    if (gameState.chapter !== 3) return;
+    gameState.inUI = true;
+    controls.unlock();
+    if (mikhailDialogState.messages.length === 0) {
+        mikhailDialogState.messages.push({ type: 'mikhail', text: getMikhailGreeting() });
+    } else {
+        var lastM = mikhailDialogState.messages[mikhailDialogState.messages.length - 1];
+        var greeting = getMikhailGreeting();
+        if (lastM && lastM.text !== greeting && lastM.type !== 'mikhail') {
+            mikhailDialogState.messages.push({ type: 'mikhail', text: greeting });
+        }
+    }
+    renderMikhailMessages();
+    var ui = document.getElementById('mikhail-dialog-ui');
+    if (ui) ui.style.display = 'flex';
+    var inp = document.getElementById('mikhail-input');
+    if (inp) {
+        inp.disabled = !!mikhailDialogState.typing;
+        setTimeout(function() { inp.focus(); }, 80);
+    }
+};
+
+window.closeMikhailDialog = function() {
+    var ui = document.getElementById('mikhail-dialog-ui');
+    if (ui) ui.style.display = 'none';
+    gameState.inUI = false;
+    controls.lock();
+    var lastM = null;
+    for (var i = mikhailDialogState.messages.length - 1; i >= 0; i--) {
+        if (mikhailDialogState.messages[i].type === 'mikhail') {
+            lastM = mikhailDialogState.messages[i];
+            break;
+        }
+    }
+    if (lastM) {
+        showThought('Михаил: "' + lastM.text + '"', 9500);
+    }
+};
+
+window.sendMikhailMessage = function(customText) {
+    if (gameState.chapter !== 3 || mikhailDialogState.typing) return;
+    var inp = document.getElementById('mikhail-input');
+    var val = (typeof customText === 'string') ? customText.trim() : (inp ? inp.value.trim() : '');
+    if (!val) return;
+    if (typeof customText !== 'string' && inp) inp.value = '';
+
+    mikhailDialogState.typing = true;
+    if (inp) inp.disabled = true;
+    var statusEl = document.getElementById('mikhail-dialog-status');
+    if (statusEl) statusEl.textContent = 'Михаил отвечает...';
+
+    mikhailDialogState.messages.push({ type: 'player', text: val });
+    renderMikhailMessages();
+
+    var reply = getMikhailSmartReply(val);
+    mikhailDialogState.timer = setTimeout(function() {
+        mikhailDialogState.typing = false;
+        if (statusEl) statusEl.textContent = 'Коллега • Ночная смена';
+        mikhailDialogState.messages.push({ type: 'mikhail', text: reply });
+        renderMikhailMessages();
+        var curInp = document.getElementById('mikhail-input');
+        if (curInp) {
+            curInp.disabled = false;
+            curInp.focus();
+        }
+    }, 650);
+};
 
 
 
@@ -12019,6 +12259,7 @@ function handleInteraction(obj) {
         if (gameState.deliveryPackageGroup) {
             scene.remove(gameState.deliveryPackageGroup);
             gameState.deliveryPackageGroup = null;
+    if (typeof resetMikhailDialog === 'function') resetMikhailDialog();
         }
         if (gameState.deliveryPackageMesh) {
             var pIdx = interactables.indexOf(gameState.deliveryPackageMesh);
@@ -12263,15 +12504,7 @@ function handleInteraction(obj) {
         }
     }
     else if (d.type === 'colleague') {
-        if (!gameState.officeReportSubmitted) {
-            showThought('Михаил: "Ты тоже это слышишь за окном?.. Весь вечер сирены выли, а теперь тишина гробовая. Шеф свалил еще в пять, сказал закрыть всё. Доделывай свой отчёт и давай валить отсюда."');
-        } else if (!gameState.officeReconciliationDone) {
-            showThought('Михаил: "Отчет сдал? Отлично, теперь открой 1С на рабочем столе и перепиши туда большие контрольные числа из ведомости в Excel, а то бухгалтерия нас сожрёт."');
-        } else if (!gameState.officeAttendanceSigned) {
-            showThought('Михаил: "Числа сошлись? Красава! Теперь обязательно отметь в табеле 1С, что ты был сегодня и готов выйти на смену завтра, иначе смену не зачтут."');
-        } else {
-            showThought('Михаил: "Всё сделал и табель подписал? Ну ты зверь! Выходи первым, я пока сервер выключу и свет потушу. До завтра... если оно настанет."');
-        }
+        window.openMikhailDialog();
     }
     else if (d.type === 'other_computer') {
         showThought('Компьютер коллеги. На экране открыта 1С и зеленый терминал с предупреждением о потере связи.');
@@ -12603,6 +12836,8 @@ function init() {
                 if (document.getElementById('computer-ui').style.display === 'block') window.closeComputerUI();
                 if (document.getElementById('folder-ui').style.display === 'flex') window.closeFolderUI();
                 if (document.getElementById('phone-ui').style.display === 'flex') window.closePhoneUI();
+                var mkUi = document.getElementById('mikhail-dialog-ui');
+                if (mkUi && mkUi.style.display === 'flex') window.closeMikhailDialog();
             }
             return;
         }
