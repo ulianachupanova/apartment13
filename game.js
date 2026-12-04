@@ -6184,9 +6184,9 @@ function buildApartment(isReturn) {
     colliders.push({ minX: -2.95, maxX: -1.75, minZ: 1.90, maxZ: 3.00 });
 
     // ==================== BATHROOM ROOM (ВАННАЯ КОМНАТА) ====================
-    var bathFloorMat = new THREE.MeshLambertMaterial({ color: 0xc7d0da, map: getBathroomFloorTexture() });
-    var bathWallMat = new THREE.MeshLambertMaterial({ color: 0xb7c1ca, map: getBathroomWallTexture() });
-    var bathCeilMat = makeMat(0xf1f5f9);
+    var bathFloorMat = new THREE.MeshLambertMaterial({ color: 0xaab5c0, map: getBathroomFloorTexture() });
+    var bathWallMat = new THREE.MeshLambertMaterial({ color: 0x9aa6b2, map: getBathroomWallTexture() });
+    var bathCeilMat = makeMat(0xd4dce4);
 
     // Floor & Ceiling (x: -5.8 to -3.0, z: -0.2 to +2.4)
     var bFloor = addMesh(new THREE.PlaneGeometry(2.8, 2.6), bathFloorMat, -4.4, 0.005, 1.1);
@@ -6214,7 +6214,7 @@ function buildApartment(isReturn) {
     mapSurfaceUVs(bFloor, 2.8, 2.8);
 
     // Bathroom Lighting
-    var bathLight = new THREE.PointLight(0xfff7ed, 0.65, 7);
+    var bathLight = new THREE.PointLight(0xffe8cc, 0.22, 4.5);
     bathLight.position.set(-4.4, 2.75, 1.1);
     scene.add(bathLight);
     gameState.bathroomLight = bathLight;
@@ -6652,7 +6652,7 @@ function buildApartment(isReturn) {
     var sSconceMat = tubChromeMat;
     addMesh(new THREE.BoxGeometry(0.54, 0.025, 0.06), sSconceMat, 0, 0.58, 0.04, mirrorGroup);
     addMesh(new THREE.BoxGeometry(0.50, 0.018, 0.02), makeMat(0xfef08a), 0, 0.57, 0.06, mirrorGroup);
-    var mirrorLight = new THREE.PointLight(0xffedd5, 0.5, 3.5);
+    var mirrorLight = new THREE.PointLight(0xffedd5, 0.18, 2.2);
     mirrorLight.position.set(0, 0.58, 0.15);
     mirrorGroup.add(mirrorLight);
 
