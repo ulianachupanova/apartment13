@@ -201,7 +201,10 @@ var gameState = {
     foodEaten8: false,
     newsFinished8: false,
     tvTurnedOff8: false,
-    apartmentTreeGroup: null
+    apartmentTreeGroup: null,
+    ch5Stage: 0,
+    ch5NoteMesh: null,
+    ch5DoorGroup: null
 };
 
 var ch6Phone = {
@@ -1454,6 +1457,9 @@ function clearScene() {
     gameState.isCooking = false;
     gameState.cookedFoodEaten = false;
     gameState.deliveryPackageGroup = null;
+    gameState.ch5Stage = 0;
+    gameState.ch5NoteMesh = null;
+    gameState.ch5DoorGroup = null;
     if (typeof resetMikhailDialog === 'function') resetMikhailDialog();
     gameState.deliveryPackageMesh = null;
     gameState.deliveryFoodEaten = false;
@@ -5855,6 +5861,7 @@ function buildApartment(isReturn) {
     doorMesh.userData = { name: "Дверь '13'", type: 'door', hingeGroup: doorGroup };
     interactables.push(doorMesh);
     gameState.apartmentDoorMesh = doorMesh;
+    gameState.ch5DoorGroup = doorGroup;
 
     // Coat Rack by the entrance door (Hallway entry side, clean separation from kitchen)
     var coatRackGroup = new THREE.Group();
@@ -6938,13 +6945,21 @@ function buildApartment(isReturn) {
         gameState.pizzaOrdered = false;
         gameState.pizzaEaten = false;
         gameState.pizzaBoxMesh = null;
+        gameState.ch5Stage = 0;
+        gameState.ch5NoteMesh = null;
 
         var phone = addMesh(new THREE.BoxGeometry(0.15, 0.02, 0.3), makeMat(0x111111), 1.0, 0.61, -2.6);
         phone.userData = { name: 'Телефон (Заказать пиццу)', type: 'phone' };
         interactables.push(phone);
         gameState.apartmentPhoneMesh = phone;
 
-        chapterUpdate = function() {};
+        chapterUpdate = function() {
+            if (gameState.chapter === 5 && gameState.ch5Stage === 3) {
+                if (camera.position.x >= 0.45 && camera.position.z <= 0.65) {
+                    triggerChapter5SecondKnock();
+                }
+            }
+        };
     } else {
         camera.position.set(1.0, 1.6, -1.0);
         camera.rotation.set(0, 0, 0);
@@ -11859,6 +11874,229 @@ function showEmptyPeephole(callback) {
     document.body.appendChild(sc);
 }
 
+function triggerChapter5SecondKnock() {
+    if (gameState.chapter !== 5 || gameState.ch5Stage !== 3) return;
+    gameState.ch5Stage = 4;
+    if (typeof playKnock === 'function') playKnock();
+    setTimeout(function() {
+        if (gameState.chapter === 5 && typeof playKnock === 'function') playKnock();
+    }, 450);
+    showThought('Снова стучат в дверь!! Прямо как только я подошёл к кровати... Надо посмотреть в глазок!');
+    setObjective('Посмотри в глазок входной двери');
+}
+
+function showNeighborPeepholeScreamer(callback) {
+    showThought('Смотрю в глазок...');
+    controls.unlock();
+    gameState.inUI = true;
+
+    var sc = document.createElement('div');
+    sc.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background-color:black;z-index:9999;display:flex;align-items:center;justify-content:center;';
+    var peephole = document.createElement('div');
+    peephole.style.cssText = 'position:relative;width:62vh;height:62vh;border-radius:50%;overflow:hidden;background:radial-gradient(circle, #2a2016, #040406);box-shadow:inset 0 0 60px rgba(0,0,0,1), 0 0 0 9999px black;transition:transform 0.05s;';
+    sc.appendChild(peephole);
+
+    // Draw creepy old neighbor face onto a canvas inside the peephole
+    var faceCanvas = document.createElement('canvas');
+    faceCanvas.width = 400;
+    faceCanvas.height = 400;
+    faceCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0.08s;';
+    var cx = faceCanvas.getContext('2d');
+    // Dark stairwell backdrop
+    cx.fillStyle = '#070709';
+    cx.fillRect(0, 0, 400, 400);
+    // Coat & shoulders
+    cx.fillStyle = '#121318';
+    cx.beginPath();
+    cx.ellipse(200, 390, 175, 110, 0, Math.PI, 0);
+    cx.fill();
+    // Pale wrinkled old man head close to lens
+    var skinGrad = cx.createRadialGradient(200, 195, 30, 200, 195, 155);
+    skinGrad.addColorStop(0, '#c8baa8');
+    skinGrad.addColorStop(0.7, '#7c7063');
+    skinGrad.addColorStop(1, '#26201c');
+    cx.fillStyle = skinGrad;
+    cx.beginPath();
+    cx.ellipse(200, 195, 125, 155, 0, 0, Math.PI * 2);
+    cx.fill();
+    // Wild grey hair tufts
+    cx.strokeStyle = '#9ca3af';
+    cx.lineWidth = 4;
+    for (var hi = 0; hi < 18; hi++) {
+        var ang = -Math.PI * 0.9 + (hi / 17) * Math.PI * 0.8;
+        cx.beginPath();
+        cx.moveTo(200 + Math.cos(ang) * 108, 130 + Math.sin(ang) * 90);
+        cx.lineTo(200 + Math.cos(ang) * 145, 115 + Math.sin(ang) * 120);
+        cx.stroke();
+    }
+    // Forehead & cheek wrinkles
+    cx.strokeStyle = 'rgba(30,20,15,0.55)';
+    cx.lineWidth = 2.5;
+    for (var wi = 0; wi < 4; wi++) {
+        cx.beginPath();
+        cx.moveTo(130, 105 + wi * 11);
+        cx.quadraticCurveTo(200, 96 + wi * 11, 270, 105 + wi * 11);
+        cx.stroke();
+    }
+    // Deep sunken eye sockets
+    cx.fillStyle = '#090608';
+    cx.beginPath();
+    cx.ellipse(150, 178, 34, 24, -0.1, 0, Math.PI * 2);
+    cx.ellipse(250, 178, 34, 24, 0.1, 0, Math.PI * 2);
+    cx.fill();
+    // Wide staring eyes with tiny pupils
+    cx.fillStyle = '#e8e2d0';
+    cx.beginPath();
+    cx.ellipse(150, 178, 22, 16, 0, 0, Math.PI * 2);
+    cx.ellipse(250, 178, 22, 16, 0, 0, Math.PI * 2);
+    cx.fill();
+    cx.fillStyle = '#111111';
+    cx.beginPath();
+    cx.arc(151, 178, 6, 0, Math.PI * 2);
+    cx.arc(249, 178, 6, 0, Math.PI * 2);
+    cx.fill();
+    cx.fillStyle = '#ff3333';
+    cx.beginPath();
+    cx.arc(151, 178, 2, 0, Math.PI * 2);
+    cx.arc(249, 178, 2, 0, Math.PI * 2);
+    cx.fill();
+    // Crooked nose
+    cx.strokeStyle = '#3b3029';
+    cx.lineWidth = 4;
+    cx.beginPath();
+    cx.moveTo(200, 178);
+    cx.lineTo(192, 238);
+    cx.lineTo(212, 244);
+    cx.stroke();
+    // Eerie wide grin
+    cx.fillStyle = '#12080a';
+    cx.beginPath();
+    cx.moveTo(140, 274);
+    cx.quadraticCurveTo(200, 316, 260, 274);
+    cx.quadraticCurveTo(200, 290, 140, 274);
+    cx.fill();
+    cx.fillStyle = '#cbd5e1';
+    for (var ti = 0; ti < 7; ti++) {
+        cx.fillRect(156 + ti * 13, 278 + (ti % 2) * 2, 8, 9);
+    }
+    peephole.appendChild(faceCanvas);
+
+    var closeBtn = document.createElement('button');
+    closeBtn.textContent = 'Отойти от двери [X]';
+    closeBtn.style.cssText = 'position:absolute;top:20px;right:20px;padding:15px 25px;font-size:18px;background:#222;color:#fff;border:2px solid #555;cursor:pointer;font-family:monospace;z-index:10000;display:none;';
+    closeBtn.onmouseover = function() { closeBtn.style.background = '#444'; };
+    closeBtn.onmouseout = function() { closeBtn.style.background = '#222'; };
+    closeBtn.onclick = function() {
+        sc.remove();
+        gameState.inUI = false;
+        controls.lock();
+        if (callback) callback();
+    };
+    sc.appendChild(closeBtn);
+    document.body.appendChild(sc);
+
+    // Screamer sequence!
+    setTimeout(function() {
+        if (typeof playJumpscare === 'function') playJumpscare();
+        faceCanvas.style.opacity = '1';
+        var shakeCount = 0;
+        var shakeIv = setInterval(function() {
+            shakeCount++;
+            var dx = (Math.random() - 0.5) * 22;
+            var dy = (Math.random() - 0.5) * 22;
+            peephole.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(1.06)';
+            if (shakeCount >= 18) {
+                clearInterval(shakeIv);
+                peephole.style.transform = 'none';
+            }
+        }, 45);
+        setTimeout(function() {
+            faceCanvas.style.opacity = '0';
+            closeBtn.style.display = 'block';
+        }, 1400);
+    }, 800);
+}
+
+function spawnCh5NoteMesh(crumpled) {
+    if (gameState.ch5NoteMesh) {
+        scene.remove(gameState.ch5NoteMesh);
+        var idx = interactables.indexOf(gameState.ch5NoteMesh);
+        if (idx !== -1) interactables.splice(idx, 1);
+        gameState.ch5NoteMesh = null;
+    }
+    var tex = createProceduralTexture(256, 256, function(cx, w, h) {
+        cx.fillStyle = crumpled ? '#e2d9c5' : '#f5efe0';
+        cx.fillRect(0, 0, w, h);
+        cx.strokeStyle = '#94a3b8';
+        cx.lineWidth = 2;
+        cx.strokeRect(4, 4, w - 8, h - 8);
+        cx.fillStyle = '#1e293b';
+        cx.font = 'bold 20px serif';
+        cx.fillText('завтра тебя', 28, 95);
+        cx.fillText('уволят, и', 36, 130);
+        cx.fillText('начнется кошмар', 20, 165);
+    });
+    var noteMat = new THREE.MeshLambertMaterial({ map: tex });
+    var noteGeo = crumpled ? new THREE.BoxGeometry(0.18, 0.03, 0.18) : new THREE.BoxGeometry(0.24, 0.008, 0.30);
+    var nx = crumpled ? -0.22 : 0.0;
+    var nz = crumpled ? 2.38 : 2.74;
+    var note = addMesh(noteGeo, noteMat, nx, crumpled ? 0.02 : 0.01, nz);
+    note.rotation.y = crumpled ? 0.65 : 0.12;
+    note.userData = crumpled
+        ? { name: 'Выброшенная записка [F]', type: 'ch5_note_thrown' }
+        : { name: 'Записка под дверью [F]', type: 'ch5_note' };
+    interactables.push(note);
+    gameState.ch5NoteMesh = note;
+}
+
+function showChapter5Note(onThrow) {
+    controls.unlock();
+    gameState.inUI = true;
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+    var paper = document.createElement('div');
+    paper.style.cssText = 'max-width:440px;width:100%;background:#f4ead5;color:#1c1917;padding:34px 28px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,0.85), inset 0 0 35px rgba(120,90,40,0.22);border:1px solid #c7b290;text-align:center;font-family:Georgia,serif;';
+    var label = document.createElement('div');
+    label.textContent = 'ЗАПИСКА ПОД ДВЕРЬЮ';
+    label.style.cssText = 'font-family:monospace;font-size:12px;letter-spacing:2px;color:#78716c;margin-bottom:18px;';
+    var msg = document.createElement('div');
+    msg.textContent = '«завтра тебя уволят, и начнётся кошмар»';
+    msg.style.cssText = 'font-size:23px;line-height:1.45;font-style:italic;color:#1f1612;margin-bottom:26px;font-weight:bold;';
+    var btn = document.createElement('button');
+    btn.textContent = 'Выбросить записку на пол';
+    btn.style.cssText = 'padding:12px 22px;background:#292524;color:#f5f5f4;border:none;border-radius:6px;font-family:monospace;font-size:14px;cursor:pointer;';
+    btn.onmouseover = function() { btn.style.background = '#44403c'; };
+    btn.onmouseout = function() { btn.style.background = '#292524'; };
+    btn.onclick = function() {
+        ov.remove();
+        gameState.inUI = false;
+        controls.lock();
+        if (onThrow) onThrow();
+    };
+    paper.appendChild(label);
+    paper.appendChild(msg);
+    paper.appendChild(btn);
+    ov.appendChild(paper);
+    document.body.appendChild(ov);
+}
+
+function pickUpCh5Note() {
+    if (gameState.chapter !== 5 || gameState.ch5Stage !== 5) return;
+    if (typeof playDoorOpenSound === 'function') playDoorOpenSound();
+    if (gameState.ch5DoorGroup) {
+        gameState.ch5DoorGroup.rotation.y = -0.55;
+    }
+    showChapter5Note(function() {
+        gameState.ch5Stage = 6;
+        if (gameState.ch5DoorGroup) {
+            gameState.ch5DoorGroup.rotation.y = 0;
+        }
+        spawnCh5NoteMesh(true);
+        showThought('«Сумасшедший...» — подумал я и выкинул записку на пол. Пора наконец ложиться спать.', 8000);
+        setObjective('Ложись спать в кровать');
+    });
+}
+
 function handleInteraction(obj) {
     playClickSound();
     var d = obj.userData;
@@ -12024,14 +12262,26 @@ function handleInteraction(obj) {
             camera.position.set(-4.10, 1.12, 1.80);
             camera.lookAt(new THREE.Vector3(-4.10, 1.12, 0.0));
             velocity.set(0, 0, 0);
-            showThought('Сел на унитаз... Уютно и тепло.');
+            if (ch === 5 && gameState.ch5Stage === 2) {
+                gameState.ch5Stage = 3;
+                showThought('Сходил в туалет... Теперь можно вернуться к кровати и лечь спать. [F] встать', 7000);
+                setObjective('Вернись к кровати и ложись спать');
+            } else {
+                showThought('Сел на унитаз... Уютно и тепло.');
+            }
         } else {
             standUp();
         }
     }
     else if (d.type === 'bathroom_toilet_flush' || d.type === 'bathroom_toilet') {
         playToiletFlushSound();
-        showThought('Нажал кнопку смыва... Вода с шумом устремилась в канализацию.');
+        if (ch === 5 && gameState.ch5Stage === 2) {
+            gameState.ch5Stage = 3;
+            showThought('Смыл воду... Теперь можно вернуться к кровати и лечь спать.', 7000);
+            setObjective('Вернись к кровати и ложись спать');
+        } else {
+            showThought('Нажал кнопку смыва... Вода с шумом устремилась в канализацию.');
+        }
     }
     else if (d.type === 'bathroom_sink') {
         if (!gameState.sinkWaterRunning) {
@@ -12259,6 +12509,9 @@ function handleInteraction(obj) {
         if (gameState.deliveryPackageGroup) {
             scene.remove(gameState.deliveryPackageGroup);
             gameState.deliveryPackageGroup = null;
+    gameState.ch5Stage = 0;
+    gameState.ch5NoteMesh = null;
+    gameState.ch5DoorGroup = null;
     if (typeof resetMikhailDialog === 'function') resetMikhailDialog();
         }
         if (gameState.deliveryPackageMesh) {
@@ -12315,13 +12568,45 @@ function handleInteraction(obj) {
     }
     else if (d.type === 'bed') {
         if (ch === 5) {
-            if (gameState.pizzaEaten) {
+            if (!gameState.pizzaEaten) {
+                showThought('Я слишком голоден, чтобы спать. Надо заказать пиццу по телефону и поесть за столом.');
+            } else if (gameState.ch5Stage === 0) {
+                gameState.ch5Stage = 1;
                 showThought('Спокойной ночи...');
-                startSleep(5, function() {
+                startSleep(4, function() {
+                    camera.position.set(1.0, 1.10, -1.0);
+                    camera.rotation.set(0, 0, 0);
+                    camera.quaternion.set(0, 0, 0, 1);
+                    if (roomLight) roomLight.intensity = 0.28;
+                    if (typeof playKnock === 'function') playKnock();
+                    setTimeout(function() {
+                        if (gameState.chapter === 5 && typeof playKnock === 'function') playKnock();
+                    }, 500);
+                    var wakeIv = setInterval(function() {
+                        camera.position.y += 0.04;
+                        if (camera.position.y >= 1.6) {
+                            camera.position.y = 1.6;
+                            clearInterval(wakeIv);
+                            showThought('04:45... Прошёл всего час, а кто-то громко стучит в дверь! Сонный встаю с кровати...', 8500);
+                            setObjective('Подойди к двери и посмотри в глазок');
+                        }
+                    }, 50);
+                });
+            } else if (gameState.ch5Stage === 1) {
+                showThought('Кто-то стучит в дверь! Нужно сначала подойти к двери и посмотреть в глазок.');
+            } else if (gameState.ch5Stage === 2) {
+                showThought('Очень хочется в туалет, не усну. Надо сходить в ванную комнату.');
+            } else if (gameState.ch5Stage === 3) {
+                triggerChapter5SecondKnock();
+            } else if (gameState.ch5Stage === 4) {
+                showThought('Снова стучат в дверь! Нужно посмотреть в глазок.');
+            } else if (gameState.ch5Stage === 5) {
+                showThought('Сосед подложил под дверь записку. Надо открыть дверь и прочитать её.');
+            } else if (gameState.ch5Stage === 6) {
+                showThought('«Сумасшедший...» Надеюсь, больше никто не разбудит. Ложусь спать.');
+                startSleep(4, function() {
                     loadChapter(6);
                 });
-            } else {
-                showThought('Я слишком голоден, чтобы спать. Надо заказать пиццу по телефону и поесть за столом.');
             }
         } else if (ch === 8) {
             if (!gameState.newsWatched8) {
@@ -12453,7 +12738,30 @@ function handleInteraction(obj) {
                 showThought('Дверь заперта. Нужно взять ключи с тумбочки.');
             }
         } else if (ch === 5) {
-            showThought('Я только что вернулся домой, на улице мороз. Дверь закрыта, никуда больше не пойду.');
+            if (gameState.ch5Stage === 1) {
+                showEmptyPeephole(function() {
+                    gameState.ch5Stage = 2;
+                    showThought('В глазке никого нет... Наверное, показалось со сна. Заодно проснулся — очень хочется в туалет.', 8500);
+                    setObjective('Сходи в туалет в ванной комнате');
+                });
+            } else if (gameState.ch5Stage === 4) {
+                showNeighborPeepholeScreamer(function() {
+                    gameState.ch5Stage = 5;
+                    spawnCh5NoteMesh(false);
+                    showThought('Чёрт, это сосед-старик!! Он вечно всех пугает... говорят, он предсказывает будущее, но мало кто в это верит. Он подложил под дверь записку и ушёл!', 10500);
+                    setObjective('Открой дверь и возьми записку');
+                });
+            } else if (gameState.ch5Stage === 5) {
+                pickUpCh5Note();
+            } else if (gameState.ch5Stage === 2) {
+                showThought('В глазке никого не было. Надо сходить в туалет.');
+            } else if (gameState.ch5Stage === 3) {
+                showThought('В подъезде тихо. Пойду обратно к кровати.');
+            } else if (gameState.ch5Stage === 6) {
+                showThought('Дверь закрыта. Пора ложиться спать.');
+            } else {
+                showThought('Я только что вернулся домой, на улице мороз. Дверь закрыта, никуда больше не пойду.');
+            }
         } else if (ch === 6) {
             if (!ch6Phone.sergeyReplied) {
                 showThought('Нужно ответить Сергею на телефоне.');
@@ -12502,6 +12810,12 @@ function handleInteraction(obj) {
                 }
             });
         }
+    }
+    else if (d.type === 'ch5_note') {
+        pickUpCh5Note();
+    }
+    else if (d.type === 'ch5_note_thrown') {
+        showThought('Скомканная записка соседа на полу: «завтра тебя уволят, и начнётся кошмар». Сумасшедший...', 7500);
     }
     else if (d.type === 'colleague') {
         window.openMikhailDialog();
