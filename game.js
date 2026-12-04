@@ -11847,6 +11847,78 @@ function checkChapter1Goals() {
     }
 }
 
+function drawStairwellPeepholeCanvas(opacity) {
+    var c = document.createElement('canvas');
+    c.width = 400;
+    c.height = 400;
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:' + (opacity || 1) + ';';
+    var cx = c.getContext('2d');
+
+    // Warm lit stairwell background (clearly visible)
+    var bg = cx.createRadialGradient(200, 140, 20, 200, 200, 230);
+    bg.addColorStop(0, '#a88c5e');
+    bg.addColorStop(0.55, '#64523b');
+    bg.addColorStop(1, '#26201a');
+    cx.fillStyle = bg;
+    cx.fillRect(0, 0, 400, 400);
+
+    // Opposite stairwell wall & paneling
+    cx.fillStyle = '#4e5d52';
+    cx.fillRect(40, 175, 320, 225);
+    cx.fillStyle = '#8b7b65';
+    cx.fillRect(40, 50, 320, 125);
+
+    // Ceiling lamp glow
+    cx.fillStyle = '#fff3c4';
+    cx.beginPath();
+    cx.ellipse(200, 58, 34, 14, 0, 0, Math.PI * 2);
+    cx.fill();
+    cx.fillStyle = 'rgba(255, 240, 180, 0.25)';
+    cx.beginPath();
+    cx.arc(200, 70, 95, 0, Math.PI * 2);
+    cx.fill();
+
+    // Neighbor apartment door across the hall
+    cx.fillStyle = '#4a3222';
+    cx.fillRect(145, 95, 110, 220);
+    cx.strokeStyle = '#2d1d12';
+    cx.lineWidth = 4;
+    cx.strokeRect(145, 95, 110, 220);
+    cx.fillStyle = '#cbd5e1';
+    cx.font = 'bold 18px monospace';
+    cx.textAlign = 'center';
+    cx.fillText('14', 200, 145);
+    // Door handle
+    cx.fillStyle = '#d4af37';
+    cx.beginPath();
+    cx.arc(240, 210, 5, 0, Math.PI * 2);
+    cx.fill();
+
+    // Stair railing on the left
+    cx.strokeStyle = '#1f2937';
+    cx.lineWidth = 6;
+    cx.beginPath();
+    cx.moveTo(0, 290);
+    cx.lineTo(125, 235);
+    cx.stroke();
+    cx.lineWidth = 3;
+    for (var ri = 25; ri <= 115; ri += 30) {
+        cx.beginPath();
+        cx.moveTo(ri, 400);
+        cx.lineTo(ri, 280 - ri * 0.35);
+        cx.stroke();
+    }
+
+    // Subtle fisheye vignette at extreme edge only
+    var vig = cx.createRadialGradient(200, 200, 145, 200, 200, 205);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.65)');
+    cx.fillStyle = vig;
+    cx.fillRect(0, 0, 400, 400);
+
+    return c;
+}
+
 function showEmptyPeephole(callback) {
     showThought('Смотрю в глазок...');
     controls.unlock();
@@ -11855,7 +11927,8 @@ function showEmptyPeephole(callback) {
     var sc = document.createElement('div');
     sc.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background-color:black;z-index:9999;display:flex;align-items:center;justify-content:center;';
     var peephole = document.createElement('div');
-    peephole.style.cssText = 'width:60vh;height:60vh;border-radius:50%;background:radial-gradient(circle, #3a2a18, #050505);box-shadow:inset 0 0 50px rgba(0,0,0,1), 0 0 0 9999px black;';
+    peephole.style.cssText = 'position:relative;width:62vh;height:62vh;border-radius:50%;overflow:hidden;border:4px solid #64748b;background:#4e4030;box-shadow:inset 0 0 28px rgba(0,0,0,0.65), 0 0 0 9999px black;';
+    peephole.appendChild(drawStairwellPeepholeCanvas(1));
     sc.appendChild(peephole);
     
     var closeBtn = document.createElement('button');
@@ -11893,7 +11966,8 @@ function showNeighborPeepholeScreamer(callback) {
     var sc = document.createElement('div');
     sc.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background-color:black;z-index:9999;display:flex;align-items:center;justify-content:center;';
     var peephole = document.createElement('div');
-    peephole.style.cssText = 'position:relative;width:62vh;height:62vh;border-radius:50%;overflow:hidden;background:radial-gradient(circle, #2a2016, #040406);box-shadow:inset 0 0 60px rgba(0,0,0,1), 0 0 0 9999px black;transition:transform 0.05s;';
+    peephole.style.cssText = 'position:relative;width:62vh;height:62vh;border-radius:50%;overflow:hidden;border:4px solid #64748b;background:#4e4030;box-shadow:inset 0 0 28px rgba(0,0,0,0.65), 0 0 0 9999px black;transition:transform 0.05s;';
+    peephole.appendChild(drawStairwellPeepholeCanvas(1));
     sc.appendChild(peephole);
 
     // Draw creepy old neighbor face onto a canvas inside the peephole
@@ -11902,19 +11976,22 @@ function showNeighborPeepholeScreamer(callback) {
     faceCanvas.height = 400;
     faceCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 0.08s;';
     var cx = faceCanvas.getContext('2d');
-    // Dark stairwell backdrop
-    cx.fillStyle = '#070709';
+    // Lit stairwell backdrop behind neighbor
+    var bgFace = cx.createRadialGradient(200, 140, 20, 200, 200, 230);
+    bgFace.addColorStop(0, '#7a6544');
+    bgFace.addColorStop(1, '#1e1a16');
+    cx.fillStyle = bgFace;
     cx.fillRect(0, 0, 400, 400);
     // Coat & shoulders
-    cx.fillStyle = '#121318';
+    cx.fillStyle = '#252932';
     cx.beginPath();
     cx.ellipse(200, 390, 175, 110, 0, Math.PI, 0);
     cx.fill();
-    // Pale wrinkled old man head close to lens
+    // Brightly lit wrinkled old man head close to lens
     var skinGrad = cx.createRadialGradient(200, 195, 30, 200, 195, 155);
-    skinGrad.addColorStop(0, '#c8baa8');
-    skinGrad.addColorStop(0.7, '#7c7063');
-    skinGrad.addColorStop(1, '#26201c');
+    skinGrad.addColorStop(0, '#f0e2cf');
+    skinGrad.addColorStop(0.7, '#bba68e');
+    skinGrad.addColorStop(1, '#4b3f35');
     cx.fillStyle = skinGrad;
     cx.beginPath();
     cx.ellipse(200, 195, 125, 155, 0, 0, Math.PI * 2);
