@@ -4941,7 +4941,7 @@ function onCompDragEnd() {
                 errEl.style.color = '#15803d';
                 errEl.innerHTML = '<strong>[1/3 ВЫПОЛНЕНО]</strong> Отчет принят сервером. Откройте <strong>1С: Предприятие</strong> для сверки чисел из Excel!';
             }
-            showThought('Отчет № 13-Б принят сервером. Но работа еще не окончена: нужно открыть 1С и переписать большие контрольные числа из Excel, а затем поставить отметку в табеле!');
+            showThought('Отчёт сдан. Теперь перенести числа из Excel в 1С.');
             setObjective('Перенеси контрольные числа из Excel в 1С');
         } else {
             document.getElementById('comp-error').textContent = 'ОШИБКА: Текст не совпадает с оригиналом.';
@@ -5035,7 +5035,7 @@ function onCompDragEnd() {
             var sumIn = document.getElementById('onec-input-sum'); if (sumIn) sumIn.disabled = true;
             var hashIn = document.getElementById('onec-input-hash'); if (hashIn) hashIn.disabled = true;
 
-            showThought('Отлично! Большие числа переписаны без ошибок, сверка в 1С прошла. Осталось поставить отметку в табеле, что я был на смене и готов выйти завтра.');
+            showThought('Числа сверены. Осталось отметиться в табеле.');
             setObjective('Поставь отметку в табеле о явке и готовности на завтра');
 
             var tab2Btn = document.getElementById('onec-tab-2');
@@ -5088,7 +5088,7 @@ function onCompDragEnd() {
         statusEl.className = 'onec-msg-success';
         statusEl.innerHTML = '<div class="onec-stamp">✓ СМЕНА СДАНА И ЗАКРЫТА<br>ЯВКА: ПОДТВЕРЖДЕНА (БЫЛ НА СМЕНЕ)<br>СЛЕДУЮЩИЙ ДЕНЬ: ГОТОВ К ВЫХОДУ НА РАБОТУ<br>ТАБЕЛЬ ПОДПИСАН: СМИРНОВ И.А. (13 ДЕКАБРЯ)</div>';
 
-        showThought('Вся работа выполнена: отчет сдан, числа переписаны в 1С, отметка о явке и готовности на завтра поставлена! Теперь можно закрыть компьютер и идти домой.');
+        showThought('Всё сделано, можно идти домой.');
         setObjective('Выйди из офиса');
     };
 
@@ -7607,10 +7607,9 @@ function unpackNextFridgeItem() {
 
     var remaining = gameState.unpackQueue.length - gameState.unpackedCount;
     if (remaining > 0) {
-        showThought('Положил: ' + item.name + ' на ' + slot.name + '. (Осталось: ' + remaining + ' шт.)');
         setObjective('Разложи продукты по полкам (' + gameState.unpackedCount + ' / ' + gameState.unpackQueue.length + ')');
     } else {
-        showThought('Отлично! Все продукты аккуратно разложены по полкам, пустой пакет убран. Теперь закрой холодильник.');
+        showThought('Продукты разложены.');
         setObjective('Закрой холодильник');
         if (gameState.groceryBagGroup) {
             scene.remove(gameState.groceryBagGroup);
@@ -7636,7 +7635,6 @@ function handleChapter8Fridge(d) {
         d.animating = true;
         gameState.fridgeOpen = true;
         playFridgeOpenSound();
-        showThought('Холодильник открыт. Самое время разложить продукты по полкам!');
         setObjective('Разложи продукты по полкам (' + gameState.unpackedCount + ' / ' + gameState.unpackQueue.length + ')');
         var rot = 0;
         var fiv = setInterval(function() {
@@ -7656,7 +7654,6 @@ function handleChapter8Fridge(d) {
             d.animating = true;
             gameState.fridgeOpen = false;
             playFridgeCloseSound();
-            showThought('Закрываю холодильник. Все продукты аккуратно убраны.');
             var rot2 = 0;
             var fiv2 = setInterval(function() {
                 d.hingeGroup.rotation.y -= 0.03;
@@ -7665,7 +7662,6 @@ function handleChapter8Fridge(d) {
                     clearInterval(fiv2);
                     d.animating = false;
                     gameState.fridgeUnpackedAll = true;
-                    showThought('Холодильник забит едой! Можно приготовить обед на плите или заказать доставку по телефону.');
                     setObjective('Приготовь еду на плите или закажи доставку');
                     if (gameState.apartmentPhoneMesh && gameState.apartmentPhoneMesh.userData) {
                         gameState.apartmentPhoneMesh.userData.name = 'Телефон [Заказать доставку]';
@@ -11920,7 +11916,6 @@ function drawStairwellPeepholeCanvas(opacity) {
 }
 
 function showEmptyPeephole(callback) {
-    showThought('Смотрю в глазок...');
     controls.unlock();
     gameState.inUI = true;
     
@@ -11959,7 +11954,6 @@ function triggerChapter5SecondKnock() {
 }
 
 function showNeighborPeepholeScreamer(callback) {
-    showThought('Смотрю в глазок...');
     controls.unlock();
     gameState.inUI = true;
 
@@ -12248,7 +12242,6 @@ function handleInteraction(obj) {
             d.mat.map = null;
             d.mat.needsUpdate = true;
             playClickSound();
-            showThought('Выключил телевизор.');
         }
     }
     
@@ -12259,7 +12252,6 @@ function handleInteraction(obj) {
             d.isOpen = true;
             gameState.bathroomDoorOpen = true;
             playDoorOpenSound();
-            showThought('Открыл дверь в ванную комнату.');
             if (gameState.bathroomDoorCollider) {
                 var cIdx = colliders.indexOf(gameState.bathroomDoorCollider);
                 if (cIdx !== -1) colliders.splice(cIdx, 1);
@@ -12277,7 +12269,6 @@ function handleInteraction(obj) {
             d.isOpen = false;
             gameState.bathroomDoorOpen = false;
             playDoorOpenSound();
-            showThought('Закрыл дверь в ванную комнату.');
             var brot2 = 0;
             var biv2 = setInterval(function() {
                 if (d.hingeGroup) d.hingeGroup.rotation.y += 0.04;
@@ -12300,7 +12291,6 @@ function handleInteraction(obj) {
             d.isOpen = true;
             gameState.toiletLidOpen = true;
             d.name = 'Опустить крышку унитаза [F]';
-            showThought('Поднял крышку унитаза.');
             var lRot = 0;
             var lIv = setInterval(function() {
                 if (d.lidGroup) d.lidGroup.rotation.x -= 0.06;
@@ -12314,7 +12304,6 @@ function handleInteraction(obj) {
             d.isOpen = false;
             gameState.toiletLidOpen = false;
             d.name = 'Поднять крышку унитаза [F]';
-            showThought('Опустил крышку унитаза.');
             var lRot2 = 0;
             var lIv2 = setInterval(function() {
                 if (d.lidGroup) d.lidGroup.rotation.x += 0.06;
@@ -12341,10 +12330,8 @@ function handleInteraction(obj) {
             velocity.set(0, 0, 0);
             if (ch === 5 && gameState.ch5Stage === 2) {
                 gameState.ch5Stage = 3;
-                showThought('Сходил в туалет... Теперь можно вернуться к кровати и лечь спать. [F] встать', 7000);
+                showThought('Пора обратно спать. [F] встать', 7000);
                 setObjective('Вернись к кровати и ложись спать');
-            } else {
-                showThought('Сел на унитаз... Уютно и тепло.');
             }
         } else {
             standUp();
@@ -12354,10 +12341,8 @@ function handleInteraction(obj) {
         playToiletFlushSound();
         if (ch === 5 && gameState.ch5Stage === 2) {
             gameState.ch5Stage = 3;
-            showThought('Смыл воду... Теперь можно вернуться к кровати и лечь спать.', 7000);
+            showThought('Пора обратно спать.', 7000);
             setObjective('Вернись к кровати и ложись спать');
-        } else {
-            showThought('Нажал кнопку смыва... Вода с шумом устремилась в канализацию.');
         }
     }
     else if (d.type === 'bathroom_sink') {
@@ -12365,16 +12350,10 @@ function handleInteraction(obj) {
             gameState.sinkWaterRunning = true;
             if (gameState.sinkStreamGroup) gameState.sinkStreamGroup.visible = true;
             playWaterStreamSound();
-            if (ch === 8) {
-                showThought('Включил кран над раковиной... Вода пока ещё течёт. Умылся холодной водой, чтобы прогнать страх.');
-            } else {
-                showThought('Включил кран над раковиной... Прохладная чистая вода течёт из смесителя, умыл лицо и освежился.');
-            }
         } else {
             gameState.sinkWaterRunning = false;
             if (gameState.sinkStreamGroup) gameState.sinkStreamGroup.visible = false;
             playClickSound();
-            showThought('Закрыл кран над раковиной.');
         }
     }
     else if (d.type === 'bathroom_tub') {
@@ -12382,30 +12361,23 @@ function handleInteraction(obj) {
             gameState.tubWaterRunning = true;
             if (gameState.tubStreamGroup) gameState.tubStreamGroup.visible = true;
             playWaterStreamSound();
-            showThought('Включил смеситель над ванной... Горячая чистая вода с шумом полилась из крана в ванну, поднимается пар.');
         } else {
             gameState.tubWaterRunning = false;
             if (gameState.tubStreamGroup) gameState.tubStreamGroup.visible = false;
             playClickSound();
-            showThought('Закрыл кран. Вода в ванной успокоилась.');
         }
     }
     else if (d.type === 'bathroom_tray') {
         playClickSound();
-        showThought('На деревянной полочке стоят шампунь, гель для душа, ароматное мыло и мягкая мочалка. Всё готово для горячей ванны.');
     }
     else if (d.type === 'bathroom_mirror') {
         playClickSound();
         if (ch === 1) {
-            showThought('Смотрю в зеркало над раковиной... Сонное бледное лицо, синяки под глазами. Надо спешить на работу.');
+            showThought('Надо спешить на работу.');
         } else if (ch === 5) {
-            showThought('В зеркале отражаются усталые глаза после тяжёлой ночной смены... Скорее бы лечь в постель.');
-        } else if (ch === 6) {
-            showThought('Смотрю в зеркало... Прекрасное утро! Кошмар закончился, выгляжу бодрым и полным сил.');
+            showThought('Усталый вид... Пора спать.');
         } else if (ch === 8) {
-            showThought('В зеркале отражается тревога в глазах... В городе апокалипсис. Главное — сидеть дома и не шуметь.');
-        } else {
-            showThought('Смотрю в своё отражение в зеркале.');
+            showThought('Главное — сидеть тихо.');
         }
     }
 
@@ -12415,7 +12387,6 @@ function handleInteraction(obj) {
         if (!d.isOpen) {
             d.isOpen = true;
             playDoorOpenSound();
-            showThought('В шкафу аккуратно висит одежда: тёплое зимнее пальто, вязаный свитер, рубашка и кожаная куртка.');
             if (d.light) d.light.intensity = 0.85;
             var rot = 0;
             var wiv = setInterval(function() {
@@ -12431,7 +12402,6 @@ function handleInteraction(obj) {
         } else {
             d.isOpen = false;
             playDoorOpenSound();
-            showThought('Закрываю шкаф.');
             var rot2 = 0;
             var wiv2 = setInterval(function() {
                 if (d.leftDoor) d.leftDoor.rotation.y += 0.05;
@@ -12449,7 +12419,6 @@ function handleInteraction(obj) {
     else if (d.type === 'switch') {
         gameState.lightOn = !gameState.lightOn;
         if (roomLight) roomLight.intensity = gameState.lightOn ? 1.0 : 0.0;
-        showThought(gameState.lightOn ? 'Щелк. Тусклая лампа немного разогнала тьму.' : 'Щелк. Снова темнота.');
         if (ch === 1 && gameState.lightOn) {
             checkChapter1Goals();
         }
@@ -12474,13 +12443,13 @@ function handleInteraction(obj) {
                 }
             });
         } else if (ch === 6) {
-            showThought('За окном светит солнце, на улице гуляют люди. Город ожил.');
+            showThought('На улице солнечно.');
         } else {
-            showThought('9 этаж. Снег падает в беспросветную тьму. Весь город вымер.');
+            showThought('За окном метель.');
         }
     }
     else if (d.type === 'water') {
-        showThought('Чистая прохладная вода. Очень освежает.');
+        playClickSound();
     }
     else if (d.type === 'fridge') {
         if (d.animating) return;
@@ -12490,7 +12459,7 @@ function handleInteraction(obj) {
         }
         if (!d.isOpen) {
             d.isOpen = true; d.animating = true;
-            showThought('На полке одинокое яблоко. Холодильник почти пустой.');
+            showThought('Холодильник почти пустой.');
             var rot = 0;
             var fiv = setInterval(function() {
                 d.hingeGroup.rotation.y += 0.03; rot += 0.03;
@@ -12498,7 +12467,6 @@ function handleInteraction(obj) {
             }, 30);
         } else {
             d.isOpen = false; d.animating = true;
-            showThought('Закрываю холодильник.');
             var rot2 = 0;
             var fiv2 = setInterval(function() {
                 d.hingeGroup.rotation.y -= 0.03; rot2 += 0.03;
@@ -12523,7 +12491,7 @@ function handleInteraction(obj) {
                 unpackNextFridgeItem();
             }
         } else {
-            showThought('Пакет с покупками.');
+            playClickSound();
         }
     }
     else if (d.type === 'phone') {
@@ -12582,14 +12550,10 @@ function handleInteraction(obj) {
         playItemPickupSound();
         gameState.deliveryFoodEaten = true;
         gameState.foodEaten8 = true;
-        showThought('М-м-м, горячая еда из доставки! Сочный бургер, картошка и напиток. Очень вкусно и сытно!');
+        showThought('Наелся.');
         if (gameState.deliveryPackageGroup) {
             scene.remove(gameState.deliveryPackageGroup);
             gameState.deliveryPackageGroup = null;
-    gameState.ch5Stage = 0;
-    gameState.ch5NoteMesh = null;
-    gameState.ch5DoorGroup = null;
-    if (typeof resetMikhailDialog === 'function') resetMikhailDialog();
         }
         if (gameState.deliveryPackageMesh) {
             var pIdx = interactables.indexOf(gameState.deliveryPackageMesh);
@@ -12640,7 +12604,7 @@ function handleInteraction(obj) {
         gameState.pizzaBoxMesh = null;
         currentInteractable = null;
         interactionPrompt.style.opacity = 0;
-        showThought('М-м-м, горячая пицца с хрустящей корочкой и расплавленным сыром! Очень вкусно. Теперь я сыт и могу лечь спать.');
+        showThought('Пицца вкусная. Пора спать.');
         setObjective('Ложись в кровать спать');
     }
     else if (d.type === 'bed') {
@@ -12759,16 +12723,12 @@ function handleInteraction(obj) {
                         gameState.hasFlashlight = true;
                         playerFlashlight.visible = true;
                         d.drawerGroup.remove(d.flashMesh);
-                        showThought('Фонарик! Теперь темнота не так страшна.');
-                    } else {
-                        showThought('Ящик открыт. Внутри пусто.');
+                        showThought('Фонарик.');
                     }
                 }
             }, 30);
-            if (!gameState.hasFlashlight) showThought('В ящике что-то есть...');
         } else {
             d.isOpen = false; d.animating = true;
-            showThought('Закрываю ящик.');
             var slide2 = 0;
             var niv2 = setInterval(function() {
                 d.drawerGroup.position.z -= 0.02; slide2 += 0.02;
@@ -12786,7 +12746,6 @@ function handleInteraction(obj) {
         interactables.splice(interactables.indexOf(obj), 1);
         currentInteractable = null;
         interactionPrompt.style.opacity = 0;
-        showThought('Мои ключи от квартиры. Без них замок не откроешь.');
         checkChapter1Goals();
     }
     else if (d.type === 'door') {
@@ -12799,7 +12758,6 @@ function handleInteraction(obj) {
                 gameState.doorOpen = true;
                 playDoorLockSound();
                 playDoorOpenSound();
-                showThought('Дверь открыта! Выхожу на работу...');
                 var dr = 0;
                 var div2 = setInterval(function() {
                     if (d.hingeGroup) d.hingeGroup.rotation.y -= 0.03;
@@ -12898,7 +12856,7 @@ function handleInteraction(obj) {
         window.openMikhailDialog();
     }
     else if (d.type === 'other_computer') {
-        showThought('Компьютер коллеги. На экране открыта 1С и зеленый терминал с предупреждением о потере связи.');
+        playClickSound();
     }
     else if (d.type === 'office_switch') {
         gameState.lightOn = !gameState.lightOn;
@@ -12908,33 +12866,22 @@ function handleInteraction(obj) {
                 officeLights[oli].intensity = gameState.lightOn ? 0.55 : 0.0;
             }
         }
-        showThought(gameState.lightOn ? 'Свет включен.' : 'Свет выключен.');
     }
     else if (d.type === 'water_cooler') {
-        showThought('Кулер для воды. Вода ледяная... Сейчас не до чая.');
+        playClickSound();
     }
     else if (d.type === 'office_board') {
-        showThought('Доска объявлений. Записка: "В связи с чрезвычайной ситуацией покинуть офис до 22:00".');
+        showThought('«Покинуть офис до 22:00».');
     }
     else if (d.type === 'computer') {
         gameState.inUI = true;
         controls.unlock();
         document.getElementById('computer-ui').style.display = 'block';
-        if (!gameState.officeReportSubmitted) {
-            showThought('Нужно перепечатать отчет из желтой папки.');
-        } else if (!gameState.officeReconciliationDone) {
-            showThought('Отчет отправлен. Теперь нужно открыть 1С и переписать большие контрольные числа из Excel.');
-        } else if (!gameState.officeAttendanceSigned) {
-            showThought('Числа сверены в 1С. Осталось поставить отметку в табеле о явке и готовности на завтра.');
-        } else {
-            showThought('Вся работа выполнена, табель подписан. Можно закрывать ПК и идти к выходу.');
-        }
     }
     else if (d.type === 'yellow_folder') {
         gameState.inUI = true;
         controls.unlock();
         document.getElementById('folder-ui').style.display = 'flex';
-        showThought('Отчет за сегодня...');
     }
     else if (d.type === 'office_exit') {
         if (gameState.officeExiting) return;
@@ -12969,7 +12916,6 @@ function handleInteraction(obj) {
             var tvDir = new THREE.Vector3(-2.25, 1.1, -2.5);
             camera.lookAt(tvDir);
             velocity.set(0, 0, 0);
-            showThought('Садишься на диван... Может, включить телевизор?');
         } else {
             standUp();
         }
@@ -12982,7 +12928,6 @@ function handleInteraction(obj) {
             camera.position.set(d.sitX, 1.1, d.sitZ);
             camera.lookAt(new THREE.Vector3(d.lookX, 1.1, d.lookZ));
             velocity.set(0, 0, 0);
-            showThought('Сел за стол работать.');
         } else {
             standUp();
         }
@@ -13014,7 +12959,6 @@ function handleInteraction(obj) {
         currentInteractable = null;
         interactionPrompt.style.opacity = 0;
         updateShopHUD();
-        showThought('Взял: ' + d.itemName + ' за ' + d.price + ' ₽. Итого в корзине: ' + gameState.cartTotal + ' ₽.');
         setObjective('Оплати покупки на кассе (в корзине: ' + gameState.cart.length + ' шт.)');
     }
     else if (d.type === 'cash_register') {
@@ -13073,28 +13017,8 @@ function handleInteraction(obj) {
             showThought('Кассир Люся: «Будь осторожен на улице... Люди нападают на людей, глаза у них какие-то бешеные! Быстро бери что нужно и беги домой!»');
         }
     }
-    else if (d.type === 'freezer_chest') {
-        showThought('Морозильная бонета: внутри морозный пар, температура -18.5°C. Аккуратно сложены пачки сибирских пельменей и замороженная клюква.');
-    }
-    else if (d.type === 'produce_scale') {
-        showThought('Контрольные весы самообслуживания: дисплей показывает 0.000 кг. Рядом висит рулон фасовочных полиэтиленовых пакетов.');
-    }
-    else if (d.type === 'caution_sign') {
-        showThought('Желтый знак: «ОСТОРОЖНО! МОКРЫЙ ПОЛ / CAUTION WET FLOOR». Снег с улицы тает у входа.');
-    }
-    else if (d.type === 'shopping_cart') {
-        showThought('Ряд металлических тележек для продуктов. Они сцеплены цепочками с монетоприемниками.');
-    }
-    else if (d.type === 'tree') {
-        if (ch === 1) {
-            showThought('Огромная новогодняя ель почти под самый потолок... Пахнет свежей хвоей, стеклянные шары переливаются в полумраке.');
-        } else if (ch === 6) {
-            showThought('Пышная елка вся сияет огоньками и гирляндами. В комнате царит настоящее новогоднее чудо.');
-        } else if (ch === 8) {
-            showThought('Какое счастье, что дома стоит эта огромная ель... Её теплый свет, шары и звезда согревают душу в этом кошмаре.');
-        } else {
-            showThought('Величественная новогодняя елка с подарками под ветками. По-настоящему сказочно.');
-        }
+    else if (d.type === 'freezer_chest' || d.type === 'produce_scale' || d.type === 'caution_sign' || d.type === 'shopping_cart' || d.type === 'tree') {
+        playClickSound();
     }
 }
 
@@ -13106,7 +13030,6 @@ function standUp() {
     } else {
         camera.position.set(-2.0, 1.6, 0.2);
     }
-    showThought('Встаёшь.');
     // Update sofa/chair label back
     for (var i = 0; i < interactables.length; i++) {
         if (interactables[i].userData) {
