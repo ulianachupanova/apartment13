@@ -1704,6 +1704,21 @@ canvas {
     border: 1px solid #4da6ff;
 }
 
+.mikhail-avatar {
+    background: #1a2e26;
+    border: 1px solid #34d399;
+}
+
+.anastasia-avatar {
+    background: #361d32;
+    border: 1px solid #f472b6;
+}
+
+.olga-avatar {
+    background: #2b223d;
+    border: 1px solid #a78bfa;
+}
+
 .chat-item-body {
     flex: 1;
     min-width: 0;

@@ -1391,14 +1391,50 @@ function resetChapter6Phone() {
         timers: [],
         chats: {
             boss: {
-                name: 'Босс',
+                name: 'Евгений (Босс)',
                 status: 'был(а) недавно',
-                messages: []
+                messages: [
+                    { type: 'received', text: 'Александр, останетесь сегодня с Михаилом в ночную смену. Нужно закрыть отчёт 13-Б и сверить 1С.' },
+                    { type: 'sent', text: 'Хорошо, Евгений, всё сделаем.' },
+                    { type: 'received', text: 'Ключи от серверной у Михаила. До 22:00 отчитаться.' }
+                ]
             },
             sergey: {
                 name: 'Сергей',
                 status: 'онлайн',
-                messages: []
+                messages: [
+                    { type: 'received', text: 'Саш, ты ещё в офисе торчишь?' },
+                    { type: 'sent', text: 'Ага, с Мишей отчёт добиваем и 1С сверяем' },
+                    { type: 'received', text: 'Жесть, Евгений всех дневных распустил, а вас оставил. Ну держитесь там, до завтра!' },
+                    { type: 'sent', text: 'Давай, до завтра' }
+                ]
+            },
+            mikhail: {
+                name: 'Михаил',
+                status: 'был(а) вчера ночью',
+                messages: [
+                    { type: 'received', text: 'Саш, я у себя на компе 1С открыл, проверь потом табель' },
+                    { type: 'sent', text: 'Ок, сейчас доделаю и пойду' },
+                    { type: 'received', text: 'Сирены за окном слышал? Странно как-то всё. Ладно, иди домой, я сервер выключу' }
+                ]
+            },
+            anastasia: {
+                name: 'Анастасия',
+                status: 'онлайн',
+                messages: [
+                    { type: 'received', text: 'Саш, ты не знаешь куда Евгений так быстро убежал в 5 вечера?' },
+                    { type: 'sent', text: 'Сказал закрыть всё и свалил' },
+                    { type: 'received', text: 'Ну классика... Короче мы с Олей уже поехали, удачи на смене!' }
+                ]
+            },
+            olga: {
+                name: 'Ольга',
+                status: 'онлайн',
+                messages: [
+                    { type: 'received', text: 'Саш, привет! Не забудь в табеле 1С поставить галочку на завтра, а то бухгалтерия опять придерётся' },
+                    { type: 'sent', text: 'Спасибо Оль, обязательно отмечу' },
+                    { type: 'received', text: 'Отлично, хорошего вечера)' }
+                ]
             }
         }
     };
@@ -1409,9 +1445,13 @@ function resetChapter6Phone() {
     var bankView = document.getElementById('phone-bank-view');
     if (bankView) bankView.style.display = 'none';
     var itemBoss = document.getElementById('chat-item-boss');
-    if (itemBoss) itemBoss.style.display = 'none';
+    if (itemBoss) itemBoss.style.display = 'flex';
     var itemSergey = document.getElementById('chat-item-sergey');
-    if (itemSergey) itemSergey.style.display = 'none';
+    if (itemSergey) itemSergey.style.display = 'flex';
+    var bossUnread = document.getElementById('boss-unread');
+    if (bossUnread) bossUnread.style.display = 'none';
+    var sergeyUnread = document.getElementById('sergey-unread');
+    if (sergeyUnread) sergeyUnread.style.display = 'none';
     var itemBank = document.getElementById('chat-item-bank');
     if (itemBank) itemBank.style.display = 'none';
     var navBankBadge = document.getElementById('nav-bank-badge');
@@ -1423,11 +1463,17 @@ function resetChapter6Phone() {
     var btnBank = document.getElementById('nav-btn-bank');
     if (btnBank) btnBank.classList.remove('active');
     var empty = document.getElementById('phone-empty-state');
-    if (empty) empty.style.display = 'block';
+    if (empty) empty.style.display = 'none';
     var prevBoss = document.getElementById('boss-preview');
-    if (prevBoss) prevBoss.textContent = 'вы уволены,не спрашивайте почему.';
+    if (prevBoss) prevBoss.textContent = 'Ключи от серверной у Михаила. До 22:00 отчитаться.';
     var prevSergey = document.getElementById('sergey-preview');
-    if (prevSergey) prevSergey.textContent = 'прикинь че,меня уволили и просили не спрашивать причину.';
+    if (prevSergey) prevSergey.textContent = 'Давай, до завтра';
+    var prevMikhail = document.getElementById('mikhail-preview');
+    if (prevMikhail) prevMikhail.textContent = 'Ладно, иди домой, я сервер выключу';
+    var prevAnastasia = document.getElementById('anastasia-preview');
+    if (prevAnastasia) prevAnastasia.textContent = 'Мы с Олей уже поехали, удачи на смене!';
+    var prevOlga = document.getElementById('olga-preview');
+    if (prevOlga) prevOlga.textContent = 'Отлично, хорошего вечера)';
     var list = document.getElementById('phone-messages-list');
     if (list) list.innerHTML = '';
     var inp = document.getElementById('phone-input');
@@ -1493,11 +1539,13 @@ function deliverBossNotification() {
     if (empty) empty.style.display = 'none';
     var itemBoss = document.getElementById('chat-item-boss');
     if (itemBoss) itemBoss.style.display = 'flex';
+    var prevBoss = document.getElementById('boss-preview');
+    if (prevBoss) prevBoss.textContent = 'вы уволены,не спрашивайте почему.';
     var unreadBoss = document.getElementById('boss-unread');
     if (unreadBoss) unreadBoss.style.display = 'block';
 
     playNotificationChime();
-    showPhoneToast('Босс', 'вы уволены,не спрашивайте почему.', 'boss');
+    showPhoneToast('Евгений (Босс)', 'вы уволены,не спрашивайте почему.', 'boss');
 
     if (ch6Phone.currentChat === 'boss') {
         renderCurrentChatMessages();
@@ -1519,6 +1567,8 @@ function deliverSergeyNotification() {
 
     var itemSergey = document.getElementById('chat-item-sergey');
     if (itemSergey) itemSergey.style.display = 'flex';
+    var prevSergey = document.getElementById('sergey-preview');
+    if (prevSergey) prevSergey.textContent = 'прикинь че,меня уволили и просили не спрашивать причину.';
     var unreadSergey = document.getElementById('sergey-unread');
     if (unreadSergey) unreadSergey.style.display = 'block';
 
@@ -5233,7 +5283,7 @@ function onCompDragEnd() {
         }
 
         statusEl.className = 'onec-msg-success';
-        statusEl.innerHTML = '<div class="onec-stamp">✓ СМЕНА СДАНА И ЗАКРЫТА<br>ЯВКА: ПОДТВЕРЖДЕНА (БЫЛ НА СМЕНЕ)<br>СЛЕДУЮЩИЙ ДЕНЬ: ГОТОВ К ВЫХОДУ НА РАБОТУ<br>ТАБЕЛЬ ПОДПИСАН: СМИРНОВ И.А. (13 ДЕКАБРЯ)</div>';
+        statusEl.innerHTML = '<div class="onec-stamp">✓ СМЕНА СДАНА И ЗАКРЫТА<br>ЯВКА: ПОДТВЕРЖДЕНА (БЫЛ НА СМЕНЕ)<br>СЛЕДУЮЩИЙ ДЕНЬ: ГОТОВ К ВЫХОДУ НА РАБОТУ<br>ТАБЕЛЬ ПОДПИСАН: АЛЕКСАНДР (САША)</div>';
 
         showThought('Всё сделано, можно идти домой.');
         setObjective('Выйди из офиса');
@@ -5314,7 +5364,7 @@ function onCompDragEnd() {
         if (nameEl) nameEl.textContent = chatData.name;
         if (statusEl) {
             statusEl.textContent = chatData.status;
-            statusEl.style.color = (chatKey === 'sergey') ? '#4cd964' : '#8892a0';
+            statusEl.style.color = (chatKey === 'sergey' || chatKey === 'anastasia' || chatKey === 'olga') ? '#4cd964' : '#8892a0';
         }
 
         var inp = document.getElementById('phone-input');
@@ -5328,13 +5378,14 @@ function onCompDragEnd() {
             if (sendBtn) sendBtn.style.opacity = '0.3';
         } else {
             if (inp) {
-                inp.placeholder = ch6Phone.sergeyTyping ? 'Сергей печатает...' : 'Написать Сергею...';
-                inp.disabled = !!ch6Phone.sergeyTyping;
-                if (!ch6Phone.sergeyTyping) {
+                var isTypingNow = (chatKey === 'sergey' && ch6Phone.sergeyTyping);
+                inp.placeholder = isTypingNow ? 'Сергей печатает...' : ('Написать: ' + chatData.name + '...');
+                inp.disabled = !!isTypingNow;
+                if (!isTypingNow) {
                     setTimeout(function() { inp.focus(); }, 100);
                 }
             }
-            if (sendBtn) sendBtn.style.opacity = ch6Phone.sergeyTyping ? '0.5' : '1';
+            if (sendBtn) sendBtn.style.opacity = (chatKey === 'sergey' && ch6Phone.sergeyTyping) ? '0.5' : '1';
         }
 
         renderCurrentChatMessages();
@@ -5537,8 +5588,16 @@ function onCompDragEnd() {
             ]);
         }
 
+        // 3.5. ANASTASIA & OLGA
+        if (hasStem(['анастас', 'наст', 'ольг', 'оля', 'оль'])) {
+            return pickReply([
+                { text: 'Девчонки мне ещё не писали, но походу Евгений вообще весь отдел сократил — и Настю, и Олю тоже.', asked: null, topic: 'boss' },
+                { text: 'Спроси у Насти или Оли тут в чате, может им тоже это странное СМС от Евгения прилетело.', asked: null, topic: 'boss' }
+            ]);
+        }
+
         // 4. BOSS / WORK / 1C / EXCEL / OFFICE
-        if (hasStem(['босс', 'директор', 'начальн', 'шеф', 'контор', 'фирм', 'офис', 'работ', 'увол', 'отчет', 'отчёт', '1с', 'excel', 'эксел', 'табел', 'суд', 'инспекц', 'полиц'])) {
+        if (hasStem(['босс', 'евгени', 'жен', 'директор', 'начальн', 'шеф', 'контор', 'фирм', 'офис', 'работ', 'увол', 'отчет', 'отчёт', '1с', 'excel', 'эксел', 'табел', 'суд', 'инспекц', 'полиц'])) {
             return pickReply([
                 { text: 'Шеф вчера ещё в 5 вечера сбежал в панике, всё на нас оставил. Неудивительно, что даже трубку не берёт теперь.', asked: null, topic: 'boss' },
                 { text: 'Мне кажется, это из-за вчерашней сверки в 1С или отчёта 13-Б. Будто они хотели побыстрее закрыть смену и замести следы.', asked: null, topic: 'boss' },
@@ -5655,24 +5714,89 @@ function onCompDragEnd() {
         ]);
     }
 
+    function getColleagueSmartReply(chatKey, userText) {
+        var t = (userText || '').toLowerCase().replace(/ё/g, 'е');
+        if (chatKey === 'anastasia') {
+            if (t.indexOf('увол') !== -1 || t.indexOf('босс') !== -1 || t.indexOf('евген') !== -1 || t.indexOf('смс') !== -1) {
+                return 'Саш, мне тоже с утра прилетело «вы уволены, не спрашивайте почему»! Я вообще в шоке, что у Евгения в голове?!';
+            }
+            if (t.indexOf('оля') !== -1 || t.indexOf('оль') !== -1 || t.indexOf('миш') !== -1 || t.indexOf('серег') !== -1) {
+                return 'Оля тоже офигевает сидит, а Миша вообще не отвечает нигде. Короче весь наш отдел разом выкинули!';
+            }
+            if (t.indexOf('деньг') !== -1 || t.indexOf('банк') !== -1 || t.indexOf('карт') !== -1) {
+                return 'Мне 5 тысяч скинули как расчёт. Ну хоть на первое время хватит, но всё равно обидно жутко.';
+            }
+            return 'Привет, Саш! Я сама в полном непонимании после утренней смс от Евгения. Ты там держись!';
+        }
+        if (chatKey === 'olga') {
+            if (t.indexOf('увол') !== -1 || t.indexOf('босс') !== -1 || t.indexOf('евген') !== -1 || t.indexOf('смс') !== -1) {
+                return 'Саша, привет! Мне тоже такое пришло от Евгения... Ничего не понимаю, вчера же всё нормально сдали. Пойду сейчас проверять карту.';
+            }
+            if (t.indexOf('магаз') !== -1 || t.indexOf('еда') !== -1 || t.indexOf('продукт') !== -1) {
+                return 'На улице вроде солнечно сегодня, я тоже позже в «Продукты 24» выйду за едой.';
+            }
+            return 'Саш, я сама сейчас в шоке с этим увольнением. Напишу, если от Евгения хоть какие-то новости появятся.';
+        }
+        return 'Ок.';
+    }
+
     window.sendPhoneReply = function() {
-        if (gameState.chapter !== 6 || ch6Phone.currentChat !== 'sergey') return;
+        if (gameState.chapter !== 6 || !ch6Phone.currentChat || ch6Phone.currentChat === 'boss') return;
+        var chatKey = ch6Phone.currentChat;
         var inp = document.getElementById('phone-input');
         if (!inp) return;
         var val = inp.value.trim();
-        if (!val || ch6Phone.sergeyTyping) return;
+        if (!val) return;
+        if (chatKey === 'sergey' && ch6Phone.sergeyTyping) return;
 
+        ch6Phone.chats[chatKey].messages.push({ type: 'sent', text: val });
+        inp.value = '';
+        renderCurrentChatMessages();
+
+        // Mikhail is offline / unreachable
+        if (chatKey === 'mikhail') {
+            var mPrev = document.getElementById('mikhail-preview');
+            if (mPrev) mPrev.textContent = 'Вы: ' + (val.length > 26 ? val.substring(0, 23) + '...' : val);
+            var stEl = document.getElementById('phone-status');
+            if (stEl) {
+                stEl.textContent = 'не в сети (не доставлено)';
+                stEl.style.color = '#8892a0';
+            }
+            return;
+        }
+
+        // Anastasia or Olga reply
+        if (chatKey === 'anastasia' || chatKey === 'olga') {
+            var cStatus = document.getElementById('phone-status');
+            var cName = ch6Phone.chats[chatKey].name;
+            if (cStatus) {
+                cStatus.textContent = cName + ' печатает...';
+                cStatus.style.color = '#f59e0b';
+            }
+            var cReply = getColleagueSmartReply(chatKey, val);
+            ch6Phone.timers.push(setTimeout(function() {
+                if (gameState.chapter !== 6) return;
+                playNotificationChime();
+                if (cStatus && ch6Phone.currentChat === chatKey) {
+                    cStatus.textContent = 'онлайн';
+                    cStatus.style.color = '#4cd964';
+                }
+                ch6Phone.chats[chatKey].messages.push({ type: 'received', text: cReply });
+                if (ch6Phone.currentChat === chatKey) renderCurrentChatMessages();
+                var cPrev = document.getElementById(chatKey + '-preview');
+                if (cPrev) cPrev.textContent = cReply.length > 35 ? cReply.substring(0, 32) + '...' : cReply;
+            }, 1100));
+            return;
+        }
+
+        // Sergey reply (with Chapter 6 progression on first reply)
         var isFirstReply = !ch6Phone.playerReplied;
         ch6Phone.playerReplied = true;
         ch6Phone.sergeyTyping = true;
-        inp.value = '';
         inp.disabled = true;
         inp.placeholder = 'Сергей печатает...';
         var sendBtn = document.getElementById('phone-send-btn');
         if (sendBtn) sendBtn.style.opacity = '0.5';
-
-        ch6Phone.chats.sergey.messages.push({ type: 'sent', text: val });
-        renderCurrentChatMessages();
 
         var statusEl = document.getElementById('phone-status');
         if (statusEl) {
@@ -5691,12 +5815,12 @@ function onCompDragEnd() {
             ch6Phone.sergeyTyping = false;
             if (gameState.chapter !== 6) return;
             playNotificationChime();
-            if (statusEl) {
+            if (statusEl && ch6Phone.currentChat === 'sergey') {
                 statusEl.textContent = 'онлайн';
                 statusEl.style.color = '#4cd964';
             }
             ch6Phone.chats.sergey.messages.push({ type: 'received', text: replyText });
-            renderCurrentChatMessages();
+            if (ch6Phone.currentChat === 'sergey') renderCurrentChatMessages();
             
             var prev = document.getElementById('sergey-preview');
             if (prev) {
@@ -11234,6 +11358,31 @@ function getCorkboardTexture() {
     ctx.arc(445, 36, 4, 0, Math.PI * 2);
     ctx.fill();
 
+    // Pinned Department Roster Sheet (Состав отдела)
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(175, 134, 215, 108);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(175, 134, 215, 108);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 9px sans-serif';
+    ctx.fillText('СОСТАВ ОТДЕЛА', 238, 148);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 8px sans-serif';
+    ctx.fillText('Босс: Евгений', 184, 162);
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '8px sans-serif';
+    ctx.fillText('• Александр (Саша), 23 г. [Вы]', 184, 176);
+    ctx.fillText('• Михаил, 25 л.  • Сергей, 24 г.', 184, 190);
+    ctx.fillText('• Анастасия, 22 г. • Ольга, 26 л.', 184, 204);
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 7px sans-serif';
+    ctx.fillText('ЧС: покинуть офис до 22:00!', 184, 226);
+    ctx.fillStyle = '#2563eb';
+    ctx.beginPath();
+    ctx.arc(282, 138, 4, 0, Math.PI * 2);
+    ctx.fill();
+
     cachedCorkboardTex = new THREE.CanvasTexture(canvas);
     return cachedCorkboardTex;
 }
@@ -13104,7 +13253,39 @@ function handleInteraction(obj) {
         playClickSound();
     }
     else if (d.type === 'office_board') {
-        showThought('«Покинуть офис до 22:00».');
+        controls.unlock();
+        gameState.inUI = true;
+        var boardOv = document.createElement('div');
+        boardOv.id = 'office-board-overlay';
+        boardOv.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+        var boardBox = document.createElement('div');
+        boardBox.style.cssText = 'max-width:460px;width:100%;background:#b68555;border:8px solid #5c3a21;border-radius:8px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.85);font-family:monospace;color:#0f172a;';
+        boardBox.innerHTML =
+            '<div style="background:#f8fafc;padding:16px;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,0.25);margin-bottom:12px;">' +
+                '<div style="font-size:15px;font-weight:bold;text-align:center;border-bottom:2px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">📌 СОСТАВ ОТДЕЛА</div>' +
+                '<div style="font-size:13px;color:#b91c1c;font-weight:bold;margin-bottom:8px;">👔 Руководитель (Босс): Евгений</div>' +
+                '<div style="font-size:13px;line-height:1.6;">' +
+                    '<div>• <strong>Александр (Саша)</strong> — 23 года <em>(Вы)</em></div>' +
+                    '<div>• <strong>Михаил</strong> — 25 лет</div>' +
+                    '<div>• <strong>Сергей</strong> — 24 года</div>' +
+                    '<div>• <strong>Анастасия</strong> — 22 года</div>' +
+                    '<div>• <strong>Ольга</strong> — 26 лет</div>' +
+                '</div>' +
+            '</div>' +
+            '<div style="background:#fef08a;padding:10px 14px;border-radius:4px;font-size:12px;color:#854d0e;margin-bottom:12px;">' +
+                '<strong>⚠️ ОБЪЯВЛЕНИЕ:</strong> В связи с чрезвычайной ситуацией покинуть офис до 22:00!' +
+            '</div>';
+        var bClose = document.createElement('button');
+        bClose.textContent = 'Закрыть [ESC]';
+        bClose.style.cssText = 'width:100%;padding:10px;background:#1e293b;color:#f8fafc;border:none;border-radius:6px;font-family:monospace;font-size:13px;cursor:pointer;';
+        bClose.onclick = function() {
+            boardOv.remove();
+            gameState.inUI = false;
+            controls.lock();
+        };
+        boardBox.appendChild(bClose);
+        boardOv.appendChild(boardBox);
+        document.body.appendChild(boardOv);
     }
     else if (d.type === 'computer') {
         gameState.inUI = true;
@@ -13385,6 +13566,12 @@ function init() {
                 if (document.getElementById('phone-ui').style.display === 'flex') window.closePhoneUI();
                 var mkUi = document.getElementById('mikhail-dialog-ui');
                 if (mkUi && mkUi.style.display === 'flex') window.closeMikhailDialog();
+                var brdUi = document.getElementById('office-board-overlay');
+                if (brdUi) {
+                    brdUi.remove();
+                    gameState.inUI = false;
+                    controls.lock();
+                }
             }
             return;
         }
