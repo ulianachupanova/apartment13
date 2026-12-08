@@ -677,6 +677,149 @@ function playJumpscare() {
     bass.stop(ctx.currentTime + 2.0);
 }
 
+function playPeepholeScreamer() {
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+
+    // Dynamics compressor for punchy, organic horror sound without harsh digital clipping
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.setValueAtTime(-16, now);
+    comp.knee.setValueAtTime(12, now);
+    comp.ratio.setValueAtTime(6, now);
+    comp.attack.setValueAtTime(0.002, now);
+    comp.release.setValueAtTime(0.25, now);
+
+    var master = ctx.createGain();
+    master.gain.setValueAtTime(0.01, now);
+    master.gain.linearRampToValueAtTime(1.6, now + 0.015);
+    master.gain.exponentialRampToValueAtTime(0.01, now + 1.55);
+    master.connect(comp);
+    comp.connect(ctx.destination);
+
+    // 1. Heavy physical thud on the door / glass impact
+    var thudOsc = ctx.createOscillator();
+    thudOsc.type = 'sine';
+    thudOsc.frequency.setValueAtTime(105, now);
+    thudOsc.frequency.exponentialRampToValueAtTime(30, now + 0.32);
+    var thudGain = ctx.createGain();
+    thudGain.gain.setValueAtTime(1.8, now);
+    thudGain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+    thudOsc.connect(thudGain);
+    thudGain.connect(master);
+    thudOsc.start(now);
+    thudOsc.stop(now + 0.38);
+
+    // 2. Filtered noise burst (door slam + hoarse breathy rasp)
+    var bufLen = Math.floor(ctx.sampleRate * 1.5);
+    var noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    var data = noiseBuf.getChannelData(0);
+    var lastOut = 0;
+    for (var i = 0; i < bufLen; i++) {
+        var white = Math.random() * 2 - 1;
+        // Slight brownian/pink tilt for realistic air/wood texture
+        lastOut = (lastOut + 0.12 * white) / 1.12;
+        data[i] = white * 0.55 + lastOut * 2.2;
+    }
+
+    var impactNoise = ctx.createBufferSource();
+    impactNoise.buffer = noiseBuf;
+    var impactLP = ctx.createBiquadFilter();
+    impactLP.type = 'lowpass';
+    impactLP.frequency.setValueAtTime(700, now);
+    impactLP.frequency.exponentialRampToValueAtTime(90, now + 0.28);
+    var impactNGain = ctx.createGain();
+    impactNGain.gain.setValueAtTime(1.5, now);
+    impactNGain.gain.exponentialRampToValueAtTime(0.01, now + 0.30);
+    impactNoise.connect(impactLP);
+    impactLP.connect(impactNGain);
+    impactNGain.connect(master);
+    impactNoise.start(now);
+    impactNoise.stop(now + 0.32);
+
+    // 3. Hoarse gravelly vocal-formant gasp / shriek (soft-clipped & bandpass filtered)
+    var shaper = ctx.createWaveShaper();
+    var curve = new Float32Array(256);
+    for (var k = 0; k < 256; k++) {
+        var x = (k * 2) / 256 - 1;
+        curve[k] = Math.tanh(x * 3.5);
+    }
+    shaper.curve = curve;
+
+    var vocalNoise = ctx.createBufferSource();
+    vocalNoise.buffer = noiseBuf;
+
+    var vocalCord = ctx.createOscillator();
+    vocalCord.type = 'sawtooth';
+    vocalCord.frequency.setValueAtTime(185, now);
+    vocalCord.frequency.exponentialRampToValueAtTime(118, now + 0.9);
+    var flutter = ctx.createOscillator();
+    flutter.type = 'sine';
+    flutter.frequency.setValueAtTime(29, now);
+    var flutterGain = ctx.createGain();
+    flutterGain.gain.setValueAtTime(18, now);
+    flutter.connect(flutterGain);
+    flutterGain.connect(vocalCord.frequency);
+
+    var cordGain = ctx.createGain();
+    cordGain.gain.setValueAtTime(0.45, now);
+    cordGain.gain.exponentialRampToValueAtTime(0.01, now + 1.0);
+    vocalCord.connect(cordGain);
+
+    var vNoiseGain = ctx.createGain();
+    vNoiseGain.gain.setValueAtTime(1.15, now);
+    vNoiseGain.gain.exponentialRampToValueAtTime(0.01, now + 1.1);
+    vocalNoise.connect(vNoiseGain);
+
+    var formants = [
+        { freq: 720, q: 3.5, gain: 1.1 },
+        { freq: 1380, q: 4.5, gain: 0.9 },
+        { freq: 2350, q: 4.0, gain: 0.55 }
+    ];
+    for (var f = 0; f < formants.length; f++) {
+        var bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(formants[f].freq, now);
+        bp.frequency.linearRampToValueAtTime(formants[f].freq * 0.82, now + 1.0);
+        bp.Q.value = formants[f].q;
+        var fg = ctx.createGain();
+        fg.gain.value = formants[f].gain;
+        cordGain.connect(bp);
+        vNoiseGain.connect(bp);
+        bp.connect(fg);
+        fg.connect(shaper);
+    }
+    shaper.connect(master);
+
+    vocalCord.start(now);
+    vocalCord.stop(now + 1.05);
+    flutter.start(now);
+    flutter.stop(now + 1.05);
+    vocalNoise.start(now);
+    vocalNoise.stop(now + 1.15);
+
+    // 4. Low dark horror string tension stinger
+    var stingerFreqs = [110, 116.5, 155.6];
+    var stingerFilter = ctx.createBiquadFilter();
+    stingerFilter.type = 'lowpass';
+    stingerFilter.frequency.setValueAtTime(1100, now);
+    stingerFilter.frequency.exponentialRampToValueAtTime(220, now + 1.4);
+    var stingerGain = ctx.createGain();
+    stingerGain.gain.setValueAtTime(0.55, now);
+    stingerGain.gain.exponentialRampToValueAtTime(0.01, now + 1.45);
+    stingerFilter.connect(stingerGain);
+    stingerGain.connect(master);
+
+    for (var s = 0; s < stingerFreqs.length; s++) {
+        var so = ctx.createOscillator();
+        so.type = 'triangle';
+        so.frequency.setValueAtTime(stingerFreqs[s], now);
+        so.connect(stingerFilter);
+        so.start(now);
+        so.stop(now + 1.5);
+    }
+}
+
 function playNotificationChime() {
     var ctx = getAudioCtx();
     if (!ctx) return;
@@ -12068,7 +12211,7 @@ function showNeighborPeepholeScreamer(callback) {
 
     // Screamer sequence!
     setTimeout(function() {
-        if (typeof playJumpscare === 'function') playJumpscare();
+        if (typeof playPeepholeScreamer === 'function') playPeepholeScreamer();
         faceCanvas.style.opacity = '1';
         var shakeCount = 0;
         var shakeIv = setInterval(function() {
