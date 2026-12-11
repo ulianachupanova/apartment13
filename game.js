@@ -1435,6 +1435,33 @@ function resetChapter6Phone() {
                     { type: 'sent', text: 'Спасибо Оль, обязательно отмечу' },
                     { type: 'received', text: 'Отлично, хорошего вечера)' }
                 ]
+            },
+            mom: {
+                name: 'Мама',
+                status: 'онлайн',
+                messages: [
+                    { type: 'received', text: 'Саша, сынок, как ты там на работе? Сильно устал?' },
+                    { type: 'sent', text: 'Всё нормально, мам, скоро домой пойду' },
+                    { type: 'received', text: 'Сашенька, не забудь поесть и одеться тепло! На улице зима, береги себя ❤️' }
+                ]
+            },
+            dad: {
+                name: 'Папа',
+                status: 'онлайн',
+                messages: [
+                    { type: 'received', text: 'Здарова, Саня! Как ночная смена? Замок в двери не заедает больше?' },
+                    { type: 'sent', text: 'Привет пап, всё ок, замок нормально работает' },
+                    { type: 'received', text: 'Вот и отлично. Держись там на смене, Саня. Пиши если что' }
+                ]
+            },
+            katya: {
+                name: 'Катя (Сестра)',
+                status: 'онлайн',
+                messages: [
+                    { type: 'received', text: 'Саааш привет!! Ты уже дома или ещё работаешь? 😴' },
+                    { type: 'sent', text: 'Ещё работаю, мелкая, а ты почему не спишь?' },
+                    { type: 'received', text: 'Я уроки доделывала и в тиктоке залипла ахах)) Саааш купи мне че нибудь вкусного пж 😂' }
+                ]
             }
         }
     };
@@ -1474,6 +1501,12 @@ function resetChapter6Phone() {
     if (prevAnastasia) prevAnastasia.textContent = 'Мы с Олей уже поехали, удачи на смене!';
     var prevOlga = document.getElementById('olga-preview');
     if (prevOlga) prevOlga.textContent = 'Отлично, хорошего вечера)';
+    var prevMom = document.getElementById('mom-preview');
+    if (prevMom) prevMom.textContent = 'Сашенька, не забудь поесть и одеться тепло!';
+    var prevDad = document.getElementById('dad-preview');
+    if (prevDad) prevDad.textContent = 'Держись там на смене, Саня. Пиши если что';
+    var prevKatya = document.getElementById('katya-preview');
+    if (prevKatya) prevKatya.textContent = 'Саааш купи мне че нибудь вкусного пж 😂';
     var list = document.getElementById('phone-messages-list');
     if (list) list.innerHTML = '';
     var inp = document.getElementById('phone-input');
@@ -5364,7 +5397,7 @@ function onCompDragEnd() {
         if (nameEl) nameEl.textContent = chatData.name;
         if (statusEl) {
             statusEl.textContent = chatData.status;
-            statusEl.style.color = (chatKey === 'sergey' || chatKey === 'anastasia' || chatKey === 'olga') ? '#4cd964' : '#8892a0';
+            statusEl.style.color = (chatKey === 'sergey' || chatKey === 'anastasia' || chatKey === 'olga' || chatKey === 'mom' || chatKey === 'dad' || chatKey === 'katya') ? '#4cd964' : '#8892a0';
         }
 
         var inp = document.getElementById('phone-input');
@@ -5737,6 +5770,42 @@ function onCompDragEnd() {
             }
             return 'Саш, я сама сейчас в шоке с этим увольнением. Напишу, если от Евгения хоть какие-то новости появятся.';
         }
+        if (chatKey === 'mom') {
+            if (t.indexOf('увол') !== -1 || t.indexOf('работ') !== -1 || t.indexOf('босс') !== -1) {
+                return 'Сашенька, не переживай так из-за этой работы! Главное что ты здоров. Найдёшь место ещё лучше, а пока отдохни и поешь нормально.';
+            }
+            if (t.indexOf('еда') !== -1 || t.indexOf('магаз') !== -1 || t.indexOf('куш') !== -1 || t.indexOf('голод') !== -1 || t.indexOf('продукт') !== -1) {
+                return 'Сходи обязательно в магазин, купи молока, сыра и чего-нибудь горячего. Если не хватит денег — скажи папе, мы переведём!';
+            }
+            if (t.indexOf('сосед') !== -1 || t.indexOf('старик') !== -1 || t.indexOf('записк') !== -1 || t.indexOf('страшн') !== -1) {
+                return 'Ой, Саша, не открывай ты этому странному старику дверь! Держи замки закрытыми, мало ли кто по подъезду ходит.';
+            }
+            return 'Доброе утро, сынок ❤️ Как спалось? Обязательно позавтракай и не пропадай, пиши маме!';
+        }
+        if (chatKey === 'dad') {
+            if (t.indexOf('увол') !== -1 || t.indexOf('работ') !== -1 || t.indexOf('босс') !== -1) {
+                return 'Ну и чёрт с ней, с этой конторой, Саня! Не вешай нос, прорвёмся. Если деньги нужны будут — звони, помогу.';
+            }
+            if (t.indexOf('деньг') !== -1 || t.indexOf('карт') !== -1 || t.indexOf('5000') !== -1 || t.indexOf('5 000') !== -1) {
+                return 'Пять тысяч на первое время хватит, но экономь пока. После Нового года подыщем тебе нормальное место.';
+            }
+            if (t.indexOf('сосед') !== -1 || t.indexOf('старик') !== -1 || t.indexOf('записк') !== -1) {
+                return 'Странный у вас дед в подъезде... Дверь на засов закрывай на ночь и внимания на него не обращай.';
+            }
+            return 'На связи, Саня! Не переживай, всё наладится. На улице вроде солнце сегодня, сходи прогуляйся за продуктами.';
+        }
+        if (chatKey === 'katya') {
+            if (t.indexOf('увол') !== -1 || t.indexOf('работ') !== -1) {
+                return 'Чегооо?! Тебя реально уволили?! 😭 Капец, твой босс вообще токсик! Зато теперь можешь в роблокс со мной поиграть ахах';
+            }
+            if (t.indexOf('вкусн') !== -1 || t.indexOf('магаз') !== -1 || t.indexOf('шоколад') !== -1 || t.indexOf('куп') !== -1 || t.indexOf('кола') !== -1) {
+                return 'Урааа!! Возьми мне шоколадку или колу если пойдёшь в магаз, когда приедешь отдашь 🥺🍫';
+            }
+            if (t.indexOf('школ') !== -1 || t.indexOf('урок') !== -1 || t.indexOf('как дел') !== -1) {
+                return 'У меня норм, 15 лет — самый чилл, только алгебра бесит 💀 А ты как там, выспался?';
+            }
+            return 'Сааш, ну ты отвечай быстрее я скучаю)) Кстати мама говорит тебе обязательно надо нормально поесть!';
+        }
         return 'Ок.';
     }
 
@@ -5765,8 +5834,8 @@ function onCompDragEnd() {
             return;
         }
 
-        // Anastasia or Olga reply
-        if (chatKey === 'anastasia' || chatKey === 'olga') {
+        // Colleagues & family reply (Anastasia, Olga, Mom, Dad, Katya)
+        if (chatKey === 'anastasia' || chatKey === 'olga' || chatKey === 'mom' || chatKey === 'dad' || chatKey === 'katya') {
             var cStatus = document.getElementById('phone-status');
             var cName = ch6Phone.chats[chatKey].name;
             if (cStatus) {

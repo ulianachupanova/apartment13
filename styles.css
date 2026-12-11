@@ -1719,6 +1719,21 @@ canvas {
     border: 1px solid #a78bfa;
 }
 
+.mom-avatar {
+    background: #3b2029;
+    border: 1px solid #fb7185;
+}
+
+.dad-avatar {
+    background: #1f2d3d;
+    border: 1px solid #38bdf8;
+}
+
+.katya-avatar {
+    background: #332919;
+    border: 1px solid #fbbf24;
+}
+
 .chat-item-body {
     flex: 1;
     min-width: 0;
